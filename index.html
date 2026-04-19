@@ -2423,6 +2423,10 @@
                 t = t.replace(new RegExp(`(^|${WB})و(${WB}|$)`, 'g'), '$1_CONJ_$2');
                 t = t.replace(new RegExp(`(^|${WB})و`, 'g'), '$1w');
                 t = t.replace(new RegExp(`(^|${WB})ی`, 'g'), '$1y');
+
+                // 🌟 چارەسەری پیتی (ر) لە سەرەتای وشەدا (هەمیشە دەبێتە ڕ / ṟ)
+                t = t.replace(new RegExp(`(^|${WB})ر`, 'g'), '$1ڕ');
+
                 t = t.replace(/ئی/g, 'î').replace(/ئوو/g, 'û').replace(/ئۆ/g, 'o')
                     .replace(/ئێ/g, 'ê').replace(/ئە/g, 'e').replace(/ئا/g, 'a').replace(/ئ/g, '');
 
@@ -2466,9 +2470,11 @@
                 const O = "[bptcçdkqfvsşzxẖʿgjh]";
                 const S = "[mnlrṟḻ]";
 
-                // چارەسەرەکە لێرەدایە: (|${C}) زیاد کرا بۆ مەرجەکە
-                // واتە ئەگەر لەدوایان پیتێکی نەبزوێنی تر هات (وەک 'k' لە kirdinî)، یان کۆتایی وشە بوو، ئەوا بزرۆکە دەوێت
+                // چارەسەرەکە: (|${C}) زیاد کرا بۆ مەرجەکە
                 t = t.replace(new RegExp(`(${O})(${S})(?=${WB}|$|${C})`, 'gi'), '$1i$2');
+
+                // 🌟 چارەسەری (ستان) و یەککەوتنی (st) لەدوای پیتێکی نەبزوێن (وەک: guḻstan -> guḻistan)
+                t = t.replace(new RegExp(`(${C})st`, 'gi'), '$1ist');
                 // ---------------------------------------------------------
 
                 t = t.replace(/rdn/gi, 'rdin').replace(/stn/gi, 'stin').replace(/rtn/gi, 'rtin')
@@ -2476,9 +2482,10 @@
                     .replace(/ndn/gi, 'ndin').replace(/ntn/gi, 'ntin');
                 t = t.replace(/([aeêiîouû])nn(?![aeêiîouû])/gi, '$1nin');
 
+                // تێبینی: xst و kst لەم لیستەدا لابران چونکە یاسای st سەرەوە چارەسەریان دەکات
                 const iClusters = {
-                    'agr': 'agir', 'grft': 'girift', 'krd': 'kird', 'brd': 'bird', 'mrd': 'mird', 'xst': 'xist',
-                    'drêj': 'dirêj', 'kst': 'kist', 'jmn': 'jmin', 'jmêr': 'jimêr', 'jmar': 'jimar', 'rng': 'ring',
+                    'agr': 'agir', 'grft': 'girift', 'krd': 'kird', 'brd': 'bird', 'mrd': 'mird',
+                    'drêj': 'dirêj', 'jmn': 'jmin', 'jmêr': 'jimêr', 'jmar': 'jimar', 'rng': 'ring',
                     'bgr': 'bigr', 'şnt': 'şint', 'sraîl': 'srayil', 'pakstan': 'pakistan', 'ʿasm': 'ʿasim',
                     'nşîn': 'nişîn', 'ndraw': 'ndiraw', 'slm': 'silm', 'metrs': 'metirs', 'ziyatr': 'ziyatir',
                     'ktr': 'ktir', 'wrb': 'wirb', 'yşt': 'yişt'
@@ -2504,6 +2511,7 @@
                     return boundary + letter.toUpperCase();
                 });
                 // ---------------------------------------------------------
+
                 return t;
             }
 
