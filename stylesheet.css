@@ -1,0 +1,121 @@
+@font-face {
+    font-family: 'NRT';
+    src: url('NRT-Bold.eot');
+    src: url('NRT-Bold.eot?#iefix') format('embedded-opentype'),
+        url('NRT-Bold.woff2') format('woff2'),
+        url('NRT-Bold.woff') format('woff');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Bahij Nazanin';
+    src: url('BahijNazanin-Bold.eot');
+    src: url('BahijNazanin-Bold.eot?#iefix') format('embedded-opentype'),
+        url('BahijNazanin-Bold.woff2') format('woff2'),
+        url('BahijNazanin-Bold.woff') format('woff');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Bahij Nazanin';
+    src: url('BahijNazanin-Regular.eot');
+    src: url('BahijNazanin-Regular.eot?#iefix') format('embedded-opentype'),
+        url('BahijNazanin-Regular.woff2') format('woff2'),
+        url('BahijNazanin-Regular.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'NRT Reg';
+    src: url('NRTReg.eot');
+    src: url('NRTReg.eot?#iefix') format('embedded-opentype'),
+        url('NRTReg.woff2') format('woff2'),
+        url('NRTReg.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Rabar_001';
+    src: url('Rabar_001.eot');
+    src: url('Rabar_001.eot?#iefix') format('embedded-opentype'),
+        url('Rabar_001.woff2') format('woff2'),
+        url('Rabar_001.woff') format('woff');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Rabar_022';
+    src: url('Rabar_022.eot');
+    src: url('Rabar_022.eot?#iefix') format('embedded-opentype'),
+        url('Rabar_022.woff2') format('woff2'),
+        url('Rabar_022.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Rabar_023';
+    src: url('Rabar_023.eot');
+    src: url('Rabar_023.eot?#iefix') format('embedded-opentype'),
+        url('Rabar_023.woff2') format('woff2'),
+        url('Rabar_023.woff') format('woff');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'XB Niloofar';
+    src: url('XBNiloofar.eot');
+    src: url('XBNiloofar.eot?#iefix') format('embedded-opentype'),
+        url('XBNiloofar.woff2') format('woff2'),
+        url('XBNiloofar.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'XB Niloofar';
+    src: url('XBNiloofar-Bold.eot');
+    src: url('XBNiloofar-Bold.eot?#iefix') format('embedded-opentype'),
+        url('XBNiloofar-Bold.woff2') format('woff2'),
+        url('XBNiloofar-Bold.woff') format('woff');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'XB Niloofar';
+    src: url('XBNiloofar-BoldItalic.eot');
+    src: url('XBNiloofar-BoldItalic.eot?#iefix') format('embedded-opentype'),
+        url('XBNiloofar-BoldItalic.woff2') format('woff2'),
+        url('XBNiloofar-BoldItalic.woff') format('woff');
+    font-weight: bold;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'XB Niloofar';
+    src: url('XBNiloofar-Italic.eot');
+    src: url('XBNiloofar-Italic.eot?#iefix') format('embedded-opentype'),
+        url('XBNiloofar-Italic.woff2') format('woff2'),
+        url('XBNiloofar-Italic.woff') format('woff');
+    font-weight: normal;
+    font-style: italic;
+    font-display: swap;
+}
+

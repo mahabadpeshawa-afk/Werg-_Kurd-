@@ -1,0 +1,2900 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سۆلین | Solin - Premium Kurdish Convertor</title>
+    <meta name="author" content="لوقمان کەریمی (لوقمان عومەر ڕەحمان)">
+    <meta name="description"
+        content="Solin: Enterprise-grade Kurdish Sorani to Latin Script Translator with Smart Bi-directional Support.">
+    <meta name="theme-color" content="#6c63ff">
+
+    <!-- ═══ Quill Rich Text Editor ═══ -->
+    <link href="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css" rel="stylesheet">
+
+    <!-- ═══ Local Kurdish Fonts ═══ -->
+    <link rel="stylesheet" href="fonts/stylesheet.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link id="primaryFont"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ═══════════════════════════════════════
+           THEME & VARIABLES (Dynamic)
+        ═══════════════════════════════════════ */
+        :root {
+            --primary: #6c63ff;
+            --primary-light: #8b85ff;
+            --primary-dark: #5a52e0;
+            --accent: #43e97b;
+            --accent-2: #38f9d7;
+            --danger: #ff6584;
+
+            --bg-base: #0d0d1a;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shine: rgba(255, 255, 255, 0.12);
+
+            --text-primary: #f0f0ff;
+            --text-secondary: rgba(240, 240, 255, 0.7);
+            --text-muted: rgba(240, 240, 255, 0.4);
+
+            --shadow-glow: 0 0 40px rgba(108, 99, 255, 0.3);
+            --shadow-card: 0 24px 64px rgba(0, 0, 0, 0.6);
+            --shadow-drop: 0 10px 30px rgba(0, 0, 0, 0.5);
+
+            --radius-sm: 12px;
+            --radius: 18px;
+            --radius-lg: 28px;
+
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-fast: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+            --font-family: 'Inter', 'Tahoma', sans-serif;
+        }
+
+        /* ═══════════════════════════════════════
+           GLOBAL RESET & TYPOGRAPHY
+        ═══════════════════════════════════════ */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.6s ease;
+        }
+
+        ::selection {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ═══════════════════════════════════════
+           CURSOR TRAIL CANVAS
+        ═══════════════════════════════════════ */
+        #cursorCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ═══════════════════════════════════════
+           BACKGROUND ANIMATIONS
+        ═══════════════════════════════════════ */
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--primary) 15%, transparent) 0%, transparent 50%),
+                radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 50%),
+                radial-gradient(circle at 70% 10%, color-mix(in srgb, var(--danger) 10%, transparent) 0%, transparent 40%);
+            transition: background 1s ease;
+        }
+
+        .bg-map {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            opacity: 0.15;
+            mix-blend-mode: color-dodge;
+            pointer-events: none;
+            filter: blur(3px);
+            transform: perspective(500px) rotateX(20deg) scale(1.5) translateY(-50px);
+            animation: gridMove 20s linear infinite;
+        }
+
+        .bg-flag {
+            position: fixed;
+            top: 15%;
+            right: 10%;
+            width: 450px;
+            height: 300px;
+            z-index: 2;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/3/35/Flag_of_Kurdistan.svg') no-repeat center center;
+            background-size: contain;
+            opacity: 0.20;
+            filter: blur(8px) saturate(1.5);
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            animation: flagFloat 18s ease-in-out infinite;
+        }
+
+        @keyframes flagFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1) rotate(0deg);
+                opacity: 0.20;
+            }
+
+            50% {
+                transform: translateY(-30px) scale(1.05) rotate(3deg);
+                opacity: 0.35;
+            }
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            opacity: 0.03;
+            background-image:
+                linear-gradient(var(--text-primary) 1px, transparent 1px),
+                linear-gradient(90deg, var(--text-primary) 1px, transparent 1px);
+            background-size: 64px 64px;
+            transform: perspective(500px) rotateX(20deg) scale(1.5) translateY(-50px);
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gridMove {
+            0% {
+                transform: perspective(500px) rotateX(20deg) scale(1.5) translateY(0);
+            }
+
+            100% {
+                transform: perspective(500px) rotateX(20deg) scale(1.5) translateY(64px);
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           LAYOUT & DRAG ZONES
+        ═══════════════════════════════════════ */
+        .app-wrapper {
+            position: relative;
+            z-index: 10;
+            padding: 40px 24px 80px;
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .animate-enter {
+            animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        @keyframes slideUpFade {
+            0% {
+                opacity: 0;
+                transform: translateY(40px) scale(0.98);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .magnetic-wrap {
+                transform: none !important;
+            }
+
+            .bg-map {
+                opacity: 0.08;
+                filter: blur(5px);
+            }
+
+            .bg-flag {
+                opacity: 0.12;
+                width: 250px;
+                top: 10%;
+                right: 5%;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           PREMIUM GLASSMORPHISM
+        ═══════════════════════════════════════ */
+        .glass-premium {
+            background: rgba(255, 255, 255, 0.055);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(32px) saturate(150%);
+            -webkit-backdrop-filter: blur(32px) saturate(150%);
+            box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-premium:hover {
+            border-color: color-mix(in srgb, var(--primary) 50%, rgba(255, 255, 255, 0.18));
+            box-shadow: var(--shadow-card), 0 0 36px color-mix(in srgb, var(--primary) 14%, transparent);
+        }
+
+        /* ═══════════════════════════════════════
+           HEADER
+        ═══════════════════════════════════════ */
+        .app-header {
+            text-align: center;
+            padding: 20px 0 40px;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: color-mix(in srgb, var(--primary) 15%, transparent);
+            border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+            border-radius: 100px;
+            padding: 8px 24px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-light);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 28px;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .header-badge:hover {
+            transform: translateY(-2px);
+            background: color-mix(in srgb, var(--primary) 25%, transparent);
+        }
+
+        .app-title {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, var(--primary-light) 50%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ═══════════════════════════════════════
+           DRAG & DROP CLASSES
+        ═══════════════════════════════════════ */
+        .draggable-zone {
+            cursor: grab;
+        }
+
+        .draggable-zone:active {
+            cursor: grabbing;
+        }
+
+        .dragging {
+            opacity: 0.5;
+            transform: scale(0.98);
+            box-shadow: var(--shadow-drop);
+        }
+
+        .drag-over {
+            border: 2px dashed var(--primary) !important;
+            background: color-mix(in srgb, var(--primary) 5%, transparent) !important;
+        }
+
+        /* ═══════════════════════════════════════
+           UI COMPONENTS: INPUTS & BUTTONS
+        ═══════════════════════════════════════ */
+        .modern-input,
+        .modern-textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: var(--transition);
+            outline: none;
+            position: relative;
+        }
+
+        .modern-input {
+            padding: 16px 20px;
+            font-size: 15px;
+        }
+
+        .modern-textarea {
+            min-height: 220px;
+            padding: 24px;
+            font-size: 16px;
+            line-height: 1.8;
+            resize: vertical;
+        }
+
+        .modern-textarea::placeholder,
+        .modern-input::placeholder {
+            color: var(--text-muted);
+            opacity: 1;
+        }
+
+        .modern-input:focus,
+        .modern-textarea:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 20%, transparent),
+                inset 0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent);
+        }
+
+        select.modern-input {
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(240,240,255,0.5)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: left 14px center;
+            padding-left: 36px;
+            cursor: pointer;
+        }
+
+        select.modern-input option {
+            background: #1a1a2e;
+            color: #f0f0ff;
+        }
+
+        .typing-active {
+            animation: pulseFocus 2s infinite;
+        }
+
+        @keyframes pulseFocus {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 15%, transparent);
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 25%, transparent);
+            }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 16px 28px;
+            font-size: 15px;
+            box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 40%, transparent);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px color-mix(in srgb, var(--primary) 60%, transparent);
+        }
+
+        .magnetic-wrap {
+            display: inline-block;
+        }
+
+        /* ═══════════════════════════════════════
+           SETTINGS PANEL (Live Customization)
+        ═══════════════════════════════════════ */
+        .settings-panel-inner::-webkit-scrollbar,
+        #fontPickerWrap::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .settings-panel-inner::-webkit-scrollbar-track,
+        #fontPickerWrap::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .settings-panel-inner::-webkit-scrollbar-thumb,
+        #fontPickerWrap::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .settings-panel-inner::-webkit-scrollbar-thumb:hover,
+        #fontPickerWrap::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        body[data-theme-mode="light"] .settings-panel-inner::-webkit-scrollbar-thumb,
+        body[data-theme-mode="light"] #fontPickerWrap::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        body[data-theme-mode="light"] .settings-panel-inner::-webkit-scrollbar-thumb:hover,
+        body[data-theme-mode="light"] #fontPickerWrap::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 50%;
+            right: -360px;
+            transform: translateY(-50%);
+            width: 320px;
+            background: rgba(10, 10, 22, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 24px 0 0 24px;
+            padding: 28px 24px;
+            z-index: 1000;
+            transition: right 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6);
+            color: #f0f0ff;
+        }
+
+        .settings-panel.open {
+            right: 0;
+        }
+
+        .settings-panel label {
+            color: rgba(240, 240, 255, 0.6);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .settings-toggle {
+            position: absolute;
+            left: -54px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 54px;
+            height: 54px;
+            background: var(--primary);
+            border-radius: 16px 0 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 24px;
+            box-shadow: -5px 0 20px color-mix(in srgb, var(--primary) 40%, transparent);
+            transition: var(--transition);
+        }
+
+        .settings-toggle:hover {
+            width: 60px;
+            left: -60px;
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .theme-btn {
+            padding: 10px 8px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(240, 240, 255, 0.85);
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-family: inherit;
+        }
+
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.13);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+
+        .theme-btn.active {
+            border-color: var(--primary);
+            background: color-mix(in srgb, var(--primary) 22%, rgba(255, 255, 255, 0.05));
+            color: #fff;
+            box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 40%, transparent);
+        }
+
+        /* ═══════════════════════════════════════
+           FONT PICKER
+        ═══════════════════════════════════════ */
+        .font-pick-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            width: 100%;
+            text-align: start;
+            font-family: inherit;
+        }
+
+        .font-pick-btn:hover {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .font-pick-btn.active {
+            border-color: var(--primary);
+            background: color-mix(in srgb, var(--primary) 18%, rgba(255, 255, 255, 0.04));
+            box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 30%, transparent);
+        }
+
+        .fp-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .fp-preview {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
+        /* Font picker on light mode */
+        body[data-theme-mode="light"] .font-pick-btn {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.12);
+        }
+
+        body[data-theme-mode="light"] .font-pick-btn:hover {
+            background: rgba(0, 0, 0, 0.09);
+            border-color: rgba(0, 0, 0, 0.22);
+        }
+
+        body[data-theme-mode="light"] .font-pick-btn.active {
+            background: color-mix(in srgb, var(--primary) 12%, #fff);
+            border-color: var(--primary);
+        }
+
+        /* ═══════════════════════════════════════
+           LIGHT MODE OVERRIDES
+           Applied when body[data-theme-mode="light"]
+        ═══════════════════════════════════════ */
+        body[data-theme-mode="light"] {
+            color: var(--text-primary);
+        }
+
+        /* Settings panel on light mode */
+        body[data-theme-mode="light"] .settings-panel {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: rgba(0, 0, 0, 0.12);
+            color: var(--text-primary);
+            box-shadow: 4px 0 40px rgba(0, 0, 0, 0.12);
+        }
+
+        body[data-theme-mode="light"] .settings-panel h3,
+        body[data-theme-mode="light"] .settings-panel label {
+            color: var(--text-primary);
+        }
+
+        body[data-theme-mode="light"] .settings-toggle {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: rgba(0, 0, 0, 0.12);
+            box-shadow: -3px 0 14px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Theme buttons on light mode */
+        body[data-theme-mode="light"] .theme-btn {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.14);
+            color: var(--text-primary);
+        }
+
+        body[data-theme-mode="light"] .theme-btn:hover {
+            background: rgba(0, 0, 0, 0.10);
+            border-color: rgba(0, 0, 0, 0.25);
+            color: var(--text-primary);
+        }
+
+        body[data-theme-mode="light"] .theme-btn.active {
+            background: color-mix(in srgb, var(--primary) 15%, #fff);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Glass cards on light mode */
+        body[data-theme-mode="light"] .glass-premium {
+            background: rgba(255, 255, 255, 0.72);
+            border-color: rgba(0, 0, 0, 0.10);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.10);
+            backdrop-filter: blur(24px);
+        }
+
+        /* Glass header badge */
+        body[data-theme-mode="light"] .header-badge {
+            background: rgba(255, 255, 255, 0.80);
+            border-color: rgba(0, 0, 0, 0.12);
+            color: var(--text-primary);
+        }
+
+        /* Quill wrapper light mode */
+        body[data-theme-mode="light"] .quill-wrapper {
+            background: rgba(255, 255, 255, 0.80);
+            border-color: rgba(0, 0, 0, 0.12);
+        }
+
+        body[data-theme-mode="light"] .ql-editor {
+            color: var(--text-primary) !important;
+        }
+
+        body[data-theme-mode="light"] .ql-editor.ql-blank::before {
+            color: var(--text-muted) !important;
+        }
+
+        /* Quill toolbar light mode */
+        body[data-theme-mode="light"] .ql-toolbar.ql-snow {
+            background: rgba(0, 0, 0, 0.04) !important;
+            border-bottom-color: rgba(0, 0, 0, 0.10) !important;
+        }
+
+        body[data-theme-mode="light"] .ql-toolbar button,
+        body[data-theme-mode="light"] .ql-toolbar .ql-picker-label {
+            filter: invert(0) !important;
+            color: rgba(0, 0, 10, 0.65) !important;
+        }
+
+        body[data-theme-mode="light"] .ql-toolbar .ql-stroke {
+            stroke: rgba(0, 0, 10, 0.6) !important;
+        }
+
+        body[data-theme-mode="light"] .ql-toolbar .ql-fill {
+            fill: rgba(0, 0, 10, 0.6) !important;
+        }
+
+        /* Buttons on light mode */
+        body[data-theme-mode="light"] .btn-ghost {
+            background: rgba(0, 0, 0, 0.06) !important;
+            border-color: rgba(0, 0, 0, 0.18) !important;
+            color: var(--text-primary) !important;
+            text-shadow: none;
+        }
+
+        body[data-theme-mode="light"] .btn-ghost:hover {
+            background: rgba(0, 0, 0, 0.12) !important;
+            border-color: rgba(0, 0, 0, 0.30) !important;
+        }
+
+        /* Modern inputs on light mode */
+        body[data-theme-mode="light"] .modern-input,
+        body[data-theme-mode="light"] #fontSelect {
+            background: rgba(255, 255, 255, 0.90);
+            border-color: rgba(0, 0, 0, 0.15);
+            color: var(--text-primary);
+        }
+
+        /* Swap button on light mode */
+        body[data-theme-mode="light"] .swap-btn {
+            background: rgba(255, 255, 255, 0.80);
+            border-color: rgba(0, 0, 0, 0.14);
+            color: var(--text-primary);
+        }
+
+        /* Keyboard panel on light mode */
+        body[data-theme-mode="light"] .vk-panel {
+            background: rgba(240, 242, 255, 0.98);
+            border-color: rgba(0, 0, 0, 0.10);
+        }
+
+        body[data-theme-mode="light"] .vk-key {
+            background: linear-gradient(180deg, #fff 0%, #e8eaf6 100%);
+            border-color: rgba(0, 0, 0, 0.16);
+            border-bottom-color: rgba(0, 0, 0, 0.28);
+            color: var(--text-primary);
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.14);
+        }
+
+        body[data-theme-mode="light"] .vk-key:hover {
+            background: linear-gradient(180deg,
+                    color-mix(in srgb, var(--primary) 15%, #fff) 0%,
+                    color-mix(in srgb, var(--primary) 25%, #e8eaf6) 100%);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        body[data-theme-mode="light"] .vk-key-top {
+            color: rgba(0, 0, 30, 0.35);
+        }
+
+        /* Virtual keyboard toggle button light */
+        body[data-theme-mode="light"] .kb-toggle-btn {
+            border-color: rgba(0, 0, 0, 0.18);
+            color: var(--text-secondary);
+        }
+
+        /* Toast on light mode */
+        body[data-theme-mode="light"] .toast {
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--text-primary);
+        }
+
+        /* Dict table on light mode */
+        body[data-theme-mode="light"] .dict-table-wrap {
+            border-color: rgba(0, 0, 0, 0.10);
+        }
+
+        body[data-theme-mode="light"] .dict-table th {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        body[data-theme-mode="light"] .dict-table td {
+            border-bottom-color: rgba(0, 0, 0, 0.08);
+        }
+
+        /* App title text on light */
+        body[data-theme-mode="light"] .app-title {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-action-active {
+            padding: 10px 20px !important;
+            font-size: 13px !important;
+            background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
+            color: #fff !important;
+            border-radius: 100px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+            border: none !important;
+            transition: var(--transition-fast) !important;
+        }
+
+        .btn-action-inactive {
+            padding: 10px 20px !important;
+            font-size: 13px !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            color: var(--text-primary) !important;
+            border-radius: 100px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+            transition: var(--transition-fast) !important;
+        }
+
+        /* ═══════════════════════════════════════
+           COMMAND PALETTE (Ctrl + K)
+        ═══════════════════════════════════════ */
+        .cmd-palette-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 99999;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 15vh;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition-fast);
+        }
+
+        .cmd-palette-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .cmd-palette {
+            width: 100%;
+            max-width: 600px;
+            background: var(--bg-base);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            transform: scale(0.95) translateY(-20px);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .cmd-palette-overlay.active .cmd-palette {
+            transform: scale(1) translateY(0);
+        }
+
+        .cmd-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--glass-border);
+            padding: 24px;
+            font-size: 18px;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .cmd-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .cmd-item {
+            padding: 14px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            transition: var(--transition-fast);
+        }
+
+        .cmd-item.selected,
+        .cmd-item:hover {
+            background: color-mix(in srgb, var(--primary) 15%, transparent);
+            color: var(--text-primary);
+        }
+
+        /* ═══════════════════════════════════════
+           SPECIFIC SECTIONS: DICT & TRANSLATOR
+        ═══════════════════════════════════════ */
+        .section-header {
+            display: flex;
+            align-items: center;
+            padding: 28px 32px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: color-mix(in srgb, var(--primary) 15%, transparent);
+            border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+            margin-inline-end: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .section-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .dict-body {
+            padding: 32px;
+            transition: var(--transition);
+        }
+
+        .dict-body.collapsed {
+            display: none;
+        }
+
+        .translator-grid {
+            display: grid;
+            grid-template-columns: 1fr 64px 1fr;
+            gap: 24px;
+            padding: 32px;
+            align-items: start;
+        }
+
+        .swap-col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding-top: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .translator-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .swap-col {
+                order: 3;
+                padding-top: 10px;
+                padding-bottom: 10px;
+            }
+        }
+
+        .swap-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .swap-btn:hover {
+            background: var(--primary);
+            transform: rotate(180deg);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .text-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .file-drop-zone {
+            position: absolute;
+            inset: 0;
+            background: color-mix(in srgb, var(--primary) 20%, var(--bg-base));
+            backdrop-filter: blur(10px);
+            border: 2px dashed var(--primary);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .text-column {
+            position: relative;
+        }
+
+        .text-column.drag-over .file-drop-zone {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .action-bar {
+            padding: 0 32px 32px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-convert {
+            padding: 20px 48px;
+            border-radius: 100px;
+            font-size: 16px;
+            letter-spacing: 0.05em;
+        }
+
+        /* ═══════════════════════════════════════
+           TOAST NOTIFICATIONS
+        ═══════════════════════════════════════ */
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translate(-50%, 150px) scale(0.9);
+            background: var(--bg-base);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            padding: 16px 32px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-card);
+            z-index: 9999;
+            transition: var(--transition);
+            opacity: 0;
+        }
+
+        .toast.show {
+            transform: translate(-50%, 0) scale(1);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Dict table */
+        .dict-table-wrap {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            margin-top: 20px;
+        }
+
+        .dict-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .dict-table th {
+            background: var(--bg-card);
+            padding: 12px 16px;
+            text-align: start;
+            color: var(--primary-light);
+        }
+
+        .dict-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        /* ─── Ghost utility buttons ─── */
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.10) !important;
+            border: 1px solid rgba(255, 255, 255, 0.26) !important;
+            color: rgba(240, 240, 255, 0.95) !important;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 10px;
+            letter-spacing: 0.02em;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.18) !important;
+            border-color: rgba(255, 255, 255, 0.46) !important;
+            color: #ffffff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-ghost:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+
+        /* ═══════════════════════════════════════
+           QUILL EDITOR OVERRIDES
+        ═══════════════════════════════════════ */
+        .quill-wrapper {
+            border-radius: var(--radius);
+            overflow: visible;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.07);
+            position: relative;
+        }
+
+        .quill-wrapper.typing-active {
+            animation: pulseFocus 2s infinite;
+        }
+
+        .quill-wrapper:focus-within {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 20%, transparent),
+                inset 0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent);
+        }
+
+        .ql-toolbar.ql-snow {
+            background: rgba(255, 255, 255, 0.06) !important;
+            border: none !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+            padding: 8px 12px !important;
+            border-radius: 0 !important;
+        }
+
+        .ql-toolbar.ql-snow .ql-formats {
+            margin-right: 8px;
+        }
+
+        .ql-toolbar button,
+        .ql-toolbar .ql-picker-label {
+            color: rgba(240, 240, 255, 0.7) !important;
+            filter: invert(0.85) !important;
+        }
+
+        .ql-toolbar button:hover,
+        .ql-toolbar button.ql-active,
+        .ql-toolbar .ql-picker-label:hover {
+            color: var(--primary-light) !important;
+            filter: none !important;
+        }
+
+        .ql-toolbar .ql-stroke {
+            stroke: rgba(240, 240, 255, 0.7) !important;
+        }
+
+        .ql-toolbar .ql-stroke:hover,
+        .ql-toolbar button:hover .ql-stroke,
+        .ql-toolbar button.ql-active .ql-stroke {
+            stroke: var(--primary-light) !important;
+        }
+
+        .ql-toolbar .ql-fill {
+            fill: rgba(240, 240, 255, 0.7) !important;
+        }
+
+        .ql-toolbar button:hover .ql-fill,
+        .ql-toolbar button.ql-active .ql-fill {
+            fill: var(--primary-light) !important;
+        }
+
+        .ql-container.ql-snow {
+            border: none !important;
+            font-family: var(--font-family) !important;
+            font-size: 16px !important;
+            background: transparent !important;
+        }
+
+        .ql-editor {
+            min-height: 200px !important;
+            padding: 20px 24px !important;
+            color: var(--text-primary) !important;
+            line-height: 1.8 !important;
+            caret-color: var(--primary-light) !important;
+        }
+
+        .ql-editor.ql-blank::before {
+            color: var(--text-muted) !important;
+            font-style: normal !important;
+            font-size: 15px;
+        }
+
+        /* Quill dropdown menus */
+        .ql-snow .ql-picker-options {
+            background: #1a1a2e !important;
+            border: 1px solid var(--glass-border) !important;
+            border-radius: 8px !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        .ql-snow .ql-picker-item {
+            color: rgba(240, 240, 255, 0.8) !important;
+        }
+
+        .ql-snow .ql-picker-item:hover {
+            color: var(--primary-light) !important;
+            background: rgba(108, 99, 255, 0.15) !important;
+        }
+
+        .ql-snow .ql-tooltip {
+            background: #1a1a2e !important;
+            border: 1px solid var(--glass-border) !important;
+            color: var(--text-primary) !important;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important;
+            border-radius: 8px !important;
+            z-index: 100;
+        }
+
+        .ql-snow .ql-tooltip input[type=text] {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--glass-border) !important;
+            border-radius: 6px !important;
+        }
+
+
+        /* ═══════════════════════════════════════
+           VIRTUAL KEYBOARD
+        ═══════════════════════════════════════ */
+        .kb-toggle-btn {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: rgba(240, 240, 255, 0.7);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            line-height: 1;
+        }
+
+        .kb-toggle-btn:hover,
+        .kb-toggle-btn.kb-active {
+            background: color-mix(in srgb, var(--primary) 25%, transparent);
+            border-color: var(--primary);
+            color: var(--primary-light);
+        }
+
+        /* ── Virtual Keyboard Panel ── */
+        .vk-panel {
+            position: fixed;
+            bottom: -430px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(780px, 98vw);
+            background: rgba(10, 10, 22, 0.97);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-bottom: none;
+            border-radius: 20px 20px 0 0;
+            padding: 14px 16px 20px;
+            z-index: 5000;
+            transition: bottom 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 -16px 60px rgba(0, 0, 0, 0.75), 0 -4px 20px rgba(108, 99, 255, 0.15);
+        }
+
+        .vk-panel.vk-open {
+            bottom: 0;
+        }
+
+        .vk-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .vk-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .vk-close {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+        }
+
+        .vk-close:hover {
+            background: rgba(255, 80, 80, 0.25);
+            color: #fff;
+            border-color: rgba(255, 80, 80, 0.5);
+        }
+
+        .vk-tab-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .vk-tab {
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-family: inherit;
+        }
+
+        .vk-tab.active {
+            background: color-mix(in srgb, var(--primary) 25%, transparent);
+            border-color: var(--primary);
+            color: var(--primary-light);
+        }
+
+        /* Physical keyboard rows */
+        .vk-keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .vk-row {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        /* Base key */
+        .vk-key {
+            height: 44px;
+            min-width: 44px;
+            background: linear-gradient(180deg, rgba(52, 52, 88, 0.92) 0%, rgba(28, 28, 58, 0.96) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-bottom: 3px solid rgba(0, 0, 0, 0.5);
+            border-radius: 7px;
+            color: #dde0ff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            transition: background 0.08s, transform 0.07s, box-shadow 0.08s;
+            padding: 0 7px;
+            font-family: inherit;
+            user-select: none;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.45);
+        }
+
+        .vk-key:hover {
+            background: linear-gradient(180deg, rgba(108, 99, 255, 0.45) 0%, rgba(70, 63, 200, 0.55) 100%);
+            border-color: rgba(108, 99, 255, 0.65);
+            border-bottom-color: rgba(50, 40, 180, 0.75);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 14px rgba(108, 99, 255, 0.28);
+        }
+
+        .vk-key:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+
+        .vk-key-top {
+            font-size: 9px;
+            color: rgba(180, 180, 255, 0.5);
+            line-height: 1;
+            align-self: flex-start;
+            padding-left: 2px;
+        }
+
+        .vk-key-main {
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        /* Wide / function keys */
+        .vk-key.vk-space {
+            min-width: 240px;
+            font-size: 12px;
+            color: rgba(180, 180, 255, 0.55);
+            letter-spacing: 0.08em;
+        }
+
+        .vk-key.vk-backspace {
+            min-width: 80px;
+            font-size: 14px;
+            background: linear-gradient(180deg, rgba(160, 35, 35, 0.38) 0%, rgba(110, 18, 18, 0.5) 100%);
+            border-color: rgba(220, 80, 80, 0.3);
+            border-bottom-color: rgba(100, 12, 12, 0.6);
+        }
+
+        .vk-key.vk-backspace:hover {
+            background: linear-gradient(180deg, rgba(210, 50, 50, 0.6) 0%, rgba(150, 25, 25, 0.7) 100%);
+            border-color: rgba(255, 100, 100, 0.55);
+        }
+
+        .vk-key.vk-enter {
+            min-width: 76px;
+            font-size: 12px;
+            background: linear-gradient(180deg, rgba(35, 130, 75, 0.4) 0%, rgba(18, 85, 45, 0.52) 100%);
+            border-color: rgba(50, 200, 100, 0.28);
+            border-bottom-color: rgba(12, 75, 38, 0.6);
+        }
+
+        .vk-key.vk-enter:hover {
+            background: linear-gradient(180deg, rgba(55, 170, 95, 0.6) 0%, rgba(28, 115, 65, 0.7) 100%);
+            border-color: rgba(70, 220, 120, 0.5);
+        }
+
+        .vk-key.vk-special-char {
+            background: linear-gradient(180deg, rgba(80, 60, 180, 0.45) 0%, rgba(50, 35, 140, 0.58) 100%);
+            border-color: rgba(108, 99, 255, 0.38);
+            min-width: 48px;
+        }
+
+        .vk-key.vk-special-char:hover {
+            background: linear-gradient(180deg, rgba(120, 99, 255, 0.6) 0%, rgba(80, 60, 200, 0.7) 100%);
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="cursorCanvas"></canvas>
+
+    <div class="bg-mesh"></div>
+    <div class="bg-map">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <g id="kmap">
+                    <g id="febd11_grp">
+                        <path
+                            d="m480.51,6.8c3.34,-1.05 5.63,-4.61 9.4,-4.41c3.33,0.18 7.05,-0.61 10.08,1.03c0.41,-0.08 1.22,-0.23 1.63,-0.31l-0.1,1.19c2,0.01 3.99,0.06 6,0.13l-0.16,1.1c1.39,0.35 2.76,0.78 4.18,1.05l-0.16,1.01l1.24,-0.27l-0.09,1.16c0.67,0.04 2.02,0.11 2.7,0.14c1.02,0.76 2.29,1.31 2.68,2.66c1.37,0.15 2.74,0.28 4.12,0.44c0.66,1.81 2.58,1.82 4.18,2.05c0.3,1.17 1.08,1.78 2.32,1.82l-0.04,1.06c0.42,-0.05 1.25,-0.14 1.67,-0.19c0.23,1.4 1.05,2.1 2.47,2.08l-0.13,1.11c0.49,-0.1 1.45,-0.29 1.94,-0.39l-0.11,1.36l1.29,-0.11c0,0.47 -0.01,1.39 -0.02,1.85c0.5,0.06 1.49,0.17 1.99,0.23c-0.06,0.48 -0.18,1.44 -0.24,1.92l1.32,-0.06c-0.03,0.48 -0.09,1.42 -0.12,1.89c0.5,0.06 1.5,0.17 2,0.23c-0.08,0.5 -0.23,1.51 -0.31,2.01l1.03,-0.05c0.2,1.12 0.55,2.2 1.07,3.22c0.44,0.95 0.88,1.9 1.34,2.86l0.89,-0.17c0.03,3.01 0.07,6.02 0.06,9.03c0.44,0.02 1.33,0.05 1.78,0.06c0.07,1.26 0.14,2.51 0.2,3.76c1.19,0.25 1.88,0.98 2.06,2.21l0.65,0.03c0.42,0.91 0.87,1.8 1.34,2.69c0.27,0.32 0.83,0.96 1.1,1.28l0.88,-0.11l-0.16,0.9c1.59,0.99 2.86,2.63 3.15,4.52c-6.29,-4.27 -12.33,-10.63 -12.1,-18.78c0.46,-3.23 -1.59,-5.73 -3.06,-8.36c-3.83,-9.33 -13.37,-14.26 -21.8,-18.75c-4.94,-1.53 -9.24,-4.44 -13.77,-6.78c-4.98,-0.85 -10.04,-1.17 -14.88,-2.69c-4.64,1.95 -8.31,5.45 -12.2,8.5c-0.61,0.13 -1.83,0.4 -2.44,0.53l0.41,-1.73c0.43,-0.08 1.29,-0.23 1.72,-0.31l-0.26,-1.13l1.23,0.24l0.07,-1.13c0.46,0 1.39,0 1.85,-0.01c0.03,-0.4 0.08,-1.21 0.11,-1.61z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m473.77,11.99l1.18,1.22c-1.59,2.61 -3.84,4.74 -5.61,7.23c-2.65,3.64 -6.58,6.18 -8.91,10.07c-2.56,4.36 -5.92,8.18 -8.44,12.56c-6.01,10.29 -14.62,18.64 -22.31,27.62c-1.43,1.5 -2.68,3.49 -4.85,3.91c-8.45,2.41 -17.52,-0.75 -25.81,2.43c-5.78,0.4 -11.62,0.68 -17.42,0.71l-0.65,-1.2c2.21,-0.19 4.43,-0.19 6.65,-0.06l-0.15,-0.88c2.1,-0.22 4.72,0.65 6.41,-0.99c5.9,-0.31 11.81,-0.19 17.71,-0.14l-0.11,-0.89c4.6,0.19 9.2,0.02 13.8,-0.09c0.17,-1.18 0.82,-1.93 1.95,-2.26c2.28,-3.62 6.22,-5.89 8.54,-9.52l0.79,-0.19l0.06,-1.08l0.91,0.04l-0.02,-1.11l1.25,0.1c-0.1,-0.48 -0.3,-1.43 -0.39,-1.9l1.35,0.19l-0.31,-1.27l1.18,0.07l-0.17,-1.16l0.85,0.09c0.49,-1.6 1.78,-2.73 3.29,-3.36c-0.09,-0.4 -0.26,-1.19 -0.35,-1.59l0.97,-0.15c1.07,-1.16 1.74,-2.59 2.54,-3.93l0.78,0.18c0.35,-1.06 0.72,-2.12 1.08,-3.18l0.85,0.09c0.6,-1.29 1.01,-2.65 1.47,-4c0.4,-0.05 1.22,-0.13 1.63,-0.18c-0.05,-0.49 -0.15,-1.48 -0.2,-1.98l1.4,0.14c-0.1,-0.48 -0.29,-1.43 -0.39,-1.91l1.25,-0.06l-0.21,-1.2l1.2,0.08c-0.05,-0.39 -0.17,-1.16 -0.23,-1.55c1.77,-1.58 2.65,-3.79 3.54,-5.93c0.49,-0.39 1.47,-1.18 1.96,-1.58c0.41,0.03 1.25,0.1 1.66,0.13c-0.02,-0.48 -0.07,-1.45 -0.1,-1.93l1.17,0.01l-0.1,-1.14l1.19,0.14l-0.38,-1.16c0.32,-0.04 0.96,-0.13 1.28,-0.17l-0.12,-1.45c1.09,-0.27 1.89,-0.9 2.41,-1.88c1.1,-1.37 2.68,-2.24 3.71,-3.67l-0.12,-0.87l1.23,0.17l0.11,-1.57z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m556.61,59.97l0.43,-1.25l0.35,1.75l1.05,-0.1l0.04,1.11l0.95,0.19c0.38,0.95 0.78,1.9 1.2,2.85l1.07,0.06c-0.1,0.49 -0.32,1.47 -0.43,1.96l1.28,-0.12c-0.01,1.38 -0.01,2.75 -0.01,4.13l1.14,0.03c-0.07,0.45 -0.2,1.37 -0.27,1.83l1.22,0.11c-0.02,0.41 -0.06,1.22 -0.09,1.62c2.77,1.08 4.44,3.86 6.18,6.14c0.22,0.34 0.66,1.01 0.88,1.34l0.97,-0.21l-0.2,1.18l0.88,-0.07c2.09,3.74 7,6.14 6.42,11.09l1.13,-0.44l-0.47,1.43l0.97,-0.17c1.32,1.2 2.73,2.38 3.59,3.99c1.73,0.13 3.46,0.22 5.21,0.41c0.59,0.21 1.77,0.64 2.35,0.86l0.03,1.02c0.49,-0.11 1.47,-0.33 1.96,-0.44l-0.1,1.37l1.25,-0.25l-0.02,1.21c0.38,-0.03 1.14,-0.09 1.52,-0.12c0.74,1.43 1.86,2.59 3.43,3.13l0.05,0.61c1.42,0.65 2.32,2.16 3.96,2.4l-0.15,1.01l1.23,-0.29l-0.15,1.2l1.19,-0.17l-0.24,1.01l1.09,0.11l0.11,1.1l1.01,-0.22l-0.16,1.18l1.19,-0.16l-0.31,1.02l1.09,0.13l0.11,1.07l0.98,-0.13l-0.08,1.18l1.28,-0.06c-0.1,0.48 -0.31,1.45 -0.41,1.93l1.41,-0.07c-0.09,0.49 -0.26,1.46 -0.35,1.95l1.07,0.1c0.38,1.03 0.77,2.07 1.17,3.1l1.12,-0.09c-0.09,0.47 -0.26,1.4 -0.35,1.87l1.21,0.23c-0.06,0.45 -0.18,1.36 -0.24,1.81l1.11,0.02c0.47,2.98 2.87,5.22 3.15,8.18l1.16,-0.17c-0.12,0.49 -0.34,1.49 -0.45,1.98l1.21,-0.05l-0.01,1.1l1.01,0.06c-0.67,1.74 1.44,1.82 1.88,3.05c0.44,0.97 0.83,1.97 1.18,2.99l0.65,-0.08c1.22,2.53 3.55,4.19 5.35,6.26l-0.31,0.97l1.39,-0.24c-0.06,0.41 -0.17,1.23 -0.22,1.64c0.88,1.6 2.86,2.45 3.2,4.43l0.99,-0.23l-0.26,1.26l1.06,-0.25l0.08,1.11l0.84,0.21c0.44,1.52 1.68,2.51 3.1,3.1l-0.04,0.56c2.75,0.69 3.84,3.63 4.26,6.14l0.72,0c-0.19,2.18 2.43,2.66 3.21,4.39c-0.06,0.4 -0.19,1.21 -0.26,1.62l1.33,-0.27l-0.17,1.21l0.76,0.11c0.22,0.34 0.67,1.03 0.89,1.37c0.65,0.7 1.27,1.43 1.86,2.2c0.2,1.08 0.72,1.97 1.55,2.64l-0.18,0.89l1.36,-0.11c-0.09,0.46 -0.26,1.39 -0.35,1.86l1.19,0.01l-0.17,1.16l1.24,0.03c-0.09,0.49 -0.28,1.48 -0.37,1.97l1.42,-0.04c-0.09,0.49 -0.28,1.45 -0.37,1.94l1.31,0.21l-0.32,1.66l1.15,0.16c-0.03,1.9 -0.06,3.79 -0.15,5.69c-0.94,3.76 -0.87,7.83 -1.69,11.69l-0.89,-0.29c0.02,3.88 -0.04,7.76 -0.41,11.63c-0.96,2.34 -1.87,4.75 -1.85,7.32c-0.21,0.03 -0.63,0.08 -0.84,0.11c-0.03,0.97 -0.09,2.93 -0.12,3.9l-1.05,-0.03c-0.08,3.33 0.02,6.67 0.02,10.01c1.22,0.36 2.45,0.76 3.67,1.18c0.66,1.42 2.13,2.26 2.61,3.82c0.33,-0.01 1,-0.02 1.34,-0.02c0.44,1.12 1.22,1.88 2.37,2.27l-0.18,0.74l1.11,0.05l0.18,1.06l0.94,-0.18l-0.04,1.12l0.99,-0.19l0,1.13l0.97,0.14c0.39,0.97 0.77,1.94 1.14,2.92l1.09,0c-0.1,0.49 -0.31,1.46 -0.41,1.95l1.23,-0.13c-0.12,6.63 0.98,13.17 0.93,19.8c2.66,5.24 8.1,8.48 11.25,13.27l0.87,0.03l-0.18,0.99l1.13,0.09l-0.02,1.19l1.05,-0.22c-0.01,0.45 -0.01,1.36 -0.01,1.81c2.19,-0.28 1.85,1.79 2.06,3.22l1.06,-0.27l-0.25,1.26l0.97,0.07c0.44,0.93 0.87,1.88 1.3,2.84c0.27,0.49 0.83,1.47 1.11,1.96l0.74,0.16c0,0.73 0,2.18 0.01,2.91l1.14,0.07c-0.11,0.48 -0.31,1.43 -0.42,1.91l1.24,-0.01c0.07,1.2 0.18,2.4 0.32,3.61c0.46,1.46 0.7,2.93 0.79,4.47l0.88,-0.03c0.55,5.06 -0.15,10.07 -2.17,14.74c-2,0.12 -3.97,0.47 -5.78,1.35l-0.02,0.97c-0.73,0 -2.18,0.01 -2.9,0.02c-0.04,1.62 -0.06,3.24 -0.08,4.86c2.65,0.06 5.3,0.14 7.96,0.13l0,0.85c2.35,-0.07 4.71,0.02 7.08,0.09l-0.12,0.86c1.17,0.18 2.33,0.43 3.49,0.76c1.59,0.6 4.67,-0.42 4.7,2.08c1.19,0.81 2.37,1.68 3.13,2.97c0.23,0.34 0.71,1.02 0.94,1.36l0.56,0c0.76,1.91 2.76,2.96 3.49,4.9l0.64,-0.04c0.22,0.34 0.65,1.02 0.86,1.36c1.31,2.04 3.27,3.54 4.57,5.59l0.84,0.1l-0.33,1.21l1.06,-0.19c-0.1,2.09 2.2,2.04 3.45,3.05c0.35,-0.01 1.04,-0.04 1.39,-0.05c0.1,1.36 0.83,2.08 2.2,2.16l-0.09,0.87l1.14,0.02l0.03,1.15l0.69,-0.1c1.26,0.4 2.02,1.61 2.6,2.74c1.16,0.48 2.35,0.95 3.57,1.38l0.03,0.7c1.63,0.23 2.59,1.69 4.04,2.33l0.09,0.92c0.46,-0.07 1.4,-0.19 1.86,-0.25l0.04,0.97c0.35,0.3 1.06,0.92 1.41,1.22c0.39,-0.05 1.19,-0.16 1.58,-0.21l-0.07,1.3l1.25,-0.34l-0.08,0.97c1.89,0.64 3.11,2.33 4.58,3.61c0.93,1.06 1.93,2.08 3.1,2.92c0.41,0.89 1.07,1.54 1.98,1.96c0.98,1.12 1.72,2.42 2.58,3.64l0.57,0.06c0.47,0.88 0.92,1.78 1.35,2.7c0.73,1.02 1.29,2.39 2.79,2.4l0.08,0.66c0.86,0.5 1.73,1 2.61,1.51c2.4,2.23 4.03,5.98 7.32,6.85l0.08,1.05c0.38,-0.04 1.14,-0.13 1.52,-0.17c0.6,0.25 1.79,0.76 2.39,1.01l-0.04,0.89c1.61,0.77 4.02,1.06 4.44,3.14c-0.49,-0.02 -1.46,-0.07 -1.95,-0.1c-3.55,-2.64 -8.54,-3.26 -11.08,-7.15c-2.05,-2.99 -5.04,-5.04 -7.81,-7.29c-2.85,-3.16 -5.15,-6.79 -8.19,-9.79c-7.35,-7.62 -16.69,-12.8 -25.26,-18.84c-2.83,-3.13 -7.03,-4.7 -9.4,-8.26c-2.95,-4.39 -7.22,-7.65 -10.23,-11.98c-1.65,-2.04 -3.28,-4.53 -5.98,-5.18c-2.31,-0.44 -4.67,-0.43 -7,-0.58c-4.38,-0.03 -8.47,-1.88 -12.84,-2.1c-2.27,0.08 -1.48,-2.84 -1.67,-4.24c-0.59,-5.17 6.03,-6.74 10.03,-6.71c0.04,-5.46 0.45,-10.95 -0.12,-16.38c-2.91,-9.38 -8.07,-18.16 -15.28,-24.88c-3.19,-2.86 -5.62,-6.41 -8.36,-9.67c-2.45,-7.78 0.88,-16.74 -3.99,-23.77c-2.21,-3.2 -5.34,-5.6 -8.02,-8.38c-1.59,-1.75 -3.76,-2.67 -5.99,-3.26c0.03,-4.62 -0.92,-9.48 0.9,-13.87c1.13,-2.73 1.78,-5.61 2.06,-8.55c1.46,-5.4 2.56,-10.92 2.74,-16.54c0.45,-4.92 2.93,-10.46 -0.21,-14.98c-3.63,-5.12 -6.98,-10.44 -10.55,-15.59c-2.08,-2.97 -3.26,-6.58 -6.02,-9.04c-4.32,-4.05 -7.95,-8.77 -11.31,-13.63c-4.72,-5.72 -9.77,-11.38 -12.7,-18.27c-1.46,-3.11 -3.59,-5.84 -5.18,-8.88c-1.26,-2.34 -2.2,-4.93 -4.23,-6.73c-5.79,-5.32 -10.79,-11.59 -17.63,-15.67c-3.13,-2.32 -7.65,-1.5 -10.42,-4.47c-2.85,-2.1 -3.67,-5.62 -5.11,-8.64c-2.73,-3.38 -5.96,-6.34 -9.48,-8.88c-4.73,-4.8 -5.61,-11.94 -9.65,-17.17c-0.54,-0.96 -1.66,-1.88 -1.34,-3.09z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m185.38,85.45c1.38,0 2.75,0.02 4.13,0.04l0.01,-0.91c4.41,-0.51 8.63,1.08 13,1.01l-0.09,0.9c4.64,-0.11 9.49,-0.65 13.91,1.11c0.04,0.24 0.12,0.72 0.16,0.96c1.83,-0.05 3.67,-0.09 5.51,-0.19c2.57,2.41 5.67,4.14 8.9,5.5c-0.47,0.09 -1.42,0.26 -1.89,0.35c-2.07,-1.1 -4.3,-1.82 -6.65,-1.96c-0.83,-0.83 -1.66,-1.66 -2.49,-2.48c-7.41,0.24 -14.42,-3.1 -21.85,-2.43c-6.67,0.51 -13.56,-1 -20.05,1.09c-4,1.49 -9.12,0.21 -11.78,4.29c0.49,1.66 0.98,3.33 1.49,4.99c-2.91,2.56 -6.32,4.51 -10.35,4c-0.85,-4.2 3.83,-1.66 6.03,-2.22c0.49,-2.89 1.37,-5.72 1.18,-8.68c1.03,-0.77 2.09,-1.51 3.14,-2.25c1.83,-0.08 3.66,-0.14 5.49,-0.22c0.15,-0.38 0.45,-1.15 0.6,-1.54c3.88,-0.7 7.85,-0.39 11.77,-0.38l-0.17,-0.98z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m297.88,92.73c3.78,-1.27 7.81,-0.6 11.71,-1.08l0.62,-0.07c2.42,1.62 5.48,0.68 8.19,0.7l0.12,1.15c-6.87,-0.45 -13.94,1.01 -20.64,-0.7z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m156.97,101.43l0.37,1.32c0.18,2.78 -1.43,5.19 -2.26,7.73c-1.58,3.89 -2.16,8.08 -3.61,12l-0.73,0.28c-4.04,0.38 0.58,-2.54 0.47,-4.28c0.5,-1.6 0.3,-3.33 0.38,-4.98l0.71,-0.11c0.7,-1.25 0.41,-2.75 1.12,-3.99l1,0.21c0.06,-1.24 0.12,-2.47 0.2,-3.71c1.29,-1.17 1.83,-2.85 2.35,-4.47z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m148.65,130.23c0.31,0.08 0.95,0.26 1.27,0.34c1.22,5.75 0.35,11.66 -0.2,17.43c-0.34,3.53 0.27,7.1 -0.31,10.61c-1.63,3.99 -5.22,6.71 -7.35,10.41c-2.68,4.61 -6.04,8.74 -9.39,12.86c-6.02,8.24 -10.58,17.4 -15.87,26.1c-2.16,4.78 -4.64,9.42 -7.82,13.61c-3.65,4.85 -7.21,9.83 -11.57,14.09c-2.3,2.92 -3.99,6.28 -5.33,9.74c-3.25,5.36 -5.77,11.12 -8.12,16.92c-1.96,4.98 -6.37,8.41 -8.74,13.15c-1.25,2.27 -1.9,4.9 -3.61,6.9c-5.9,6.25 -11.88,12.55 -19.19,17.18c-6.96,5.67 -14.21,10.96 -20.99,16.85c-8.38,8 -15.68,17.19 -21.26,27.34c-1.8,5.55 -5.07,10.57 -6.2,16.32c2.67,2.61 5.76,5.07 7.06,8.71c1.55,4 3.22,7.98 4.3,12.14c-1.22,5.19 -3.23,10.21 -5.58,15.01c-0.62,1.42 -0.15,3.09 1.5,3.4c3.26,1.29 6.86,1.56 10.31,1.07c2.94,-0.61 5.45,-2.48 8.42,-2.98c-0.14,3.09 -5.2,3.02 -4.73,6.35c-3.45,-0.55 -6.94,-0.23 -10.42,-0.28c3.34,-0.79 7.19,0.63 10.12,-1.52c-5.08,1.65 -10.39,0.14 -15.5,-0.55l0.05,-0.93c-0.73,-0.03 -2.19,-0.07 -2.92,-0.1c-0.09,-0.9 -0.18,-1.79 -0.28,-2.67c0.71,-0.79 1.41,-1.59 2.1,-2.38c0.37,-1.61 0.43,-3.32 1.28,-4.77l0.85,-0.05c0.3,-6.35 0.35,-12.72 -0.01,-19.07l-0.99,0.02c-0.26,-0.59 -0.77,-1.79 -1.03,-2.38c0.05,-0.39 0.16,-1.18 0.21,-1.57l-1.35,0.16l0.36,-1.27l-0.94,0.02c-0.82,-1.32 -1.62,-2.79 -3.25,-3.2c-1.8,-0.67 -0.36,-3.77 -2.57,-4.25c2.14,-0.92 1.71,-3.83 2.44,-5.72l0.9,0.06c0.02,-0.7 0.07,-2.1 0.1,-2.81l1.03,0c0.53,-1.66 0.77,-3.39 1.15,-5.08l1.01,0.2l-0.29,-1.22l0.98,0.02c0.39,-1.65 0.72,-3.31 1.47,-4.84c0.32,-0.08 0.97,-0.24 1.29,-0.32c0.45,-1.64 0.16,-4.08 2.52,-4.04c-0.05,-0.42 -0.17,-1.26 -0.22,-1.68l1.22,0.04l-0.11,-1.13l0.8,-0.09c1.59,-3.04 3.86,-5.67 6.23,-8.13l-0.06,-0.9l1.06,0.32l0.02,-1.14l0.8,-0.2c2.5,-3.78 6.26,-6.44 9.36,-9.69c1.29,-0.78 2.53,-1.63 3.85,-2.34l0.06,-0.55c2.34,-0.96 3.53,-3.51 5.94,-4.43l0.05,-0.95c0.47,0.07 1.41,0.21 1.87,0.27l-0.01,-1.22l1.12,0.14l0.04,-0.83c1.42,-0.61 2.41,-1.86 3.81,-2.51l0.06,-0.85l1.19,0.26l-0.24,-1.24l1.05,0.27l0.08,-1.13l1.09,-0.11l-0.05,-1.04c0.47,0.07 1.4,0.21 1.87,0.27l0.16,-1.37c0.46,0.11 1.38,0.34 1.85,0.45l-0.12,-1.25l0.94,0.03c0.24,-0.3 0.74,-0.9 0.99,-1.21c0.26,-0.26 0.8,-0.79 1.07,-1.05c2.68,-2.35 5.63,-4.55 7.47,-7.67l0.72,0.08l-0.03,-1.16l1.16,-0.05l-0.27,-1.04l1.17,0.14l-0.13,-1.16l0.86,0.12c0.54,-1.27 1.37,-2.37 2.21,-3.44c-0.06,-0.38 -0.17,-1.14 -0.23,-1.52l1.19,-0.1c0.02,-0.74 0.06,-2.22 0.07,-2.96l0.74,0.06c1.15,-2.26 3.24,-3.81 4.54,-5.96l0.48,-0.1c0.88,-1.62 2.22,-3.08 2.37,-5l0.66,0c0.28,-1.59 0.85,-3.09 1.51,-4.55c0.23,-0.57 0.7,-1.73 0.93,-2.31l0.96,-0.1c-0.09,-0.49 -0.26,-1.48 -0.34,-1.97l0.97,-0.1c0.17,-2.51 2.15,-4.41 2.3,-6.91l0.64,-0.09c1.02,-1.8 1.81,-3.71 2.6,-5.62c1.68,-0.28 1.56,-1.98 1.81,-3.29l1.09,-0.11c-0.14,-0.46 -0.4,-1.4 -0.54,-1.87l1.04,-0.04c0.66,-2.35 3.51,-2.73 4.96,-4.48c0.53,-1.14 0.93,-2.33 1.37,-3.51l0.93,-0.03l-0.22,-0.97l1.09,-0.1l0.17,-1.04l0.58,-0.02c1.29,-1.54 2.55,-3.1 3.58,-4.82l0.84,-0.07c0,-0.45 -0.01,-1.34 -0.01,-1.78c0.43,-0.06 1.28,-0.17 1.7,-0.22c0.43,-1.58 0.95,-3.12 1.46,-4.67c2.42,-0.5 2.12,-3.46 2.95,-5.27l0.8,0.02c-0.19,-2.04 1.52,-3.39 2.25,-5.13l1.05,0.08c-0.13,-0.48 -0.39,-1.46 -0.51,-1.95l1.35,-0.14c-0.06,-0.45 -0.17,-1.35 -0.23,-1.81l1,-0.09c0.32,-1.06 0.72,-2.1 1.19,-3.1l0.67,-0.02c0.29,-1.36 0.84,-2.65 1.28,-3.97l1.2,0.08c-0.08,-0.48 -0.25,-1.46 -0.34,-1.94l1.02,-0.06c0.93,-2.83 3.65,-4.69 4.44,-7.67c1.03,-0.4 1.64,-1.15 1.8,-2.26l0.59,-0.16c0.55,-1.55 1.82,-2.57 3.19,-3.37c-0.02,-0.41 -0.05,-1.23 -0.06,-1.64l1.32,0.15c-0.07,-0.49 -0.2,-1.48 -0.26,-1.97c0.43,-0.06 1.3,-0.18 1.73,-0.24c0.61,-1.51 1.02,-3.08 1.67,-4.57c1.18,-0.31 1.76,-1.09 1.74,-2.34l0.79,0.19c0.5,-2.09 2.63,-3.16 3.32,-5.16l0.57,-0.04c0.26,-1.7 -0.43,-4.47 2.15,-4.19c0.21,-7.94 -0.33,-15.93 1.2,-23.77l-1.01,0.01c0.01,-0.82 0.04,-2.45 0.06,-3.26z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m447.79,152.54c2.32,3.34 1.94,7.64 2.66,11.49c1.99,17.37 5.22,34.57 7.18,51.95c0.13,1.96 0.63,3.88 1.5,5.64c0.28,12.37 3.99,24.35 4.68,36.69c3.14,-2.46 3.87,-6.68 5.9,-9.94c4.03,-8.97 8.63,-17.66 12.35,-26.76c8.48,-16.23 15.61,-33.14 23.8,-49.52c1.55,-2.83 1.87,-6.61 4.83,-8.44c-0.15,8.51 -2.97,16.69 -3.47,25.17c-1.79,10.91 -3.45,21.84 -5.24,32.76c-2.24,16.1 -5.09,32.09 -7.63,48.15c14.3,-15.75 28.84,-31.27 42.96,-47.19c9.59,-10.14 19.16,-20.33 28.26,-30.92c1,-1.05 2.14,-1.94 3.28,-2.82c-0.79,3.14 -2.55,5.88 -4.02,8.73c-3.67,8.12 -7.76,16.05 -11.67,24.06c-10.68,22.02 -21.97,43.75 -32.16,66c28.31,-17.01 56.94,-33.51 85.37,-50.33c1.97,-1.5 4.34,-2.12 6.82,-2.23c-4.98,6.36 -11.22,11.59 -16.38,17.8c-8.02,8.31 -15.61,17.02 -23.81,25.17c-5.73,5.6 -10.72,11.9 -16.48,17.47c-5.04,4.91 -9.47,10.4 -14.4,15.41c9.02,-0.13 17.62,-3.07 26.35,-4.99c9.25,-2.5 18.71,-4.11 27.96,-6.63c7.83,-2.12 15.82,-3.61 23.71,-5.49c9.5,-2.71 19.31,-4.22 28.79,-6.99c-27.94,17.04 -56.89,32.35 -85.15,48.85c-3.61,2.26 -7.91,3.56 -10.88,6.73c9.75,-0.11 19.36,1.94 29.13,1.23c-0.73,0.29 -1.46,0.58 -2.19,0.87c9.12,-0.22 18.22,0.46 27.26,1.53c4.99,0.71 10.06,0.05 15.05,0.77c6.55,1.18 13.26,0.34 19.83,1.46c6.35,0.27 12.67,0.86 18.99,1.62c-0.73,0.32 -2.18,0.96 -2.91,1.28c-11.75,1.99 -23.19,5.52 -34.94,7.53c-10.44,2.19 -20.73,4.98 -31.22,6.92c-9.56,1.85 -18.96,4.46 -28.5,6.39c-2.84,0.44 -5.72,0.8 -8.36,1.97c33.97,13.41 68.31,25.88 102.19,39.52c-6.81,0.77 -13.46,-1.28 -20.25,-1.03c-8.31,-0.99 -16.68,-1.22 -24.95,-2.54c-12.02,-0.62 -24.02,-1.67 -35.99,-3.12c-3.72,-0.28 -7.46,-0.02 -11.16,-0.52c-5.58,-0.86 -11.27,-0.44 -16.83,-1.49c25.41,20.78 51.68,40.49 77.28,61.03c3.31,2.69 7.13,4.87 9.61,8.45c-26.5,-10.95 -53.26,-21.26 -79.79,-32.14c-6.94,-2.11 -13.19,-6.32 -20.47,-7.24c1,5.38 5.24,9.1 7.94,13.61c11.44,16.45 22.84,32.91 34.27,49.37c2.04,3.5 5.8,5.28 9.22,7.15c0.89,1.71 1.82,3.44 2.25,5.34c0.54,4.71 3.13,8.74 5.49,12.71c-0.77,1.12 -2.02,2.45 -1.07,3.89c2.51,4.31 4.26,9.12 7.51,12.98c0.03,1.82 0.05,3.64 0.07,5.46c4.14,3.02 8.52,6.01 13.61,7.13c3.88,0.7 6.23,4.09 9.33,6.18c3.31,2.32 6.54,4.75 9.7,7.29c3.66,2.84 3.56,8.03 6.48,11.44c3.73,4.49 5.8,10.12 7.34,15.68c1.89,4.52 3.93,9.08 4.82,13.93c0.58,0.77 1.18,1.55 1.78,2.34c0.06,3.85 2.09,7.2 3.42,10.7c1.74,1.54 1.9,3.77 1.95,5.95c3.33,2.66 3.38,6.92 4.12,10.74c2.57,4.63 5.9,8.87 9.96,12.3c4.9,3.95 6.93,10.99 13.21,13.27c5.6,0.59 11.26,0 16.88,0.28c4.01,0.47 7.23,-2.49 11.06,-2.93c1.46,0.53 2.83,1.28 4.23,2c5.12,-3.26 8.7,-8.25 13.11,-12.32c0.88,-1.05 2.35,-0.79 3.57,-0.93c5.9,-0.36 11.41,2.16 17.17,2.98c6.63,0.98 13.07,3.38 19.85,3.3c4.41,-0.05 8.82,-0.05 13.24,-0.09c-0.63,-1.26 -1.24,-2.52 -1.84,-3.78c3.4,-3.93 5.71,-8.63 8.87,-12.73c2.76,-3.61 4.02,-8.04 6.13,-12.01c0.36,-4.53 2.99,-8.35 4.23,-12.62c1.28,-3.91 3.23,-8.43 7.48,-9.81c7.06,-2.34 14.54,-3.85 22.01,-3.15c4.51,-3.2 10.18,-0.88 15.16,-2.35c1.65,-0.29 3.45,-1.15 5.1,-0.31l0.5,1.46c-0.69,0.23 -2.06,0.69 -2.75,0.92c-5.57,0.27 -11.15,0.09 -16.72,0.21c0.02,0.24 0.07,0.72 0.09,0.97c-1.68,0.01 -3.35,0.02 -5,0.05l0.04,1.01c-4.23,0.07 -8.44,0.14 -12.66,0.19c-0.38,2.72 -3.55,1.83 -5.49,1.94l0.38,1.16c-0.48,-0.08 -1.44,-0.24 -1.92,-0.32c-0.15,1.4 -0.91,2.15 -2.28,2.25c-0.07,0.63 -0.19,1.91 -0.26,2.55c-1.93,0.06 -1.75,1.83 -1.85,3.29l-0.94,-0.07c0.02,0.75 0.05,2.26 0.06,3.01l-1.17,0.05c0.04,0.49 0.14,1.47 0.19,1.96l-1.09,-0.03c0.03,1.7 0.07,3.41 0.09,5.13l-1.04,-0.11c-0.2,0.6 -0.6,1.8 -0.81,2.4c-0.09,1.22 -0.18,2.44 -0.26,3.67l-1.14,-0.16l0.38,1.29l-1.1,-0.16c-0.47,1.57 0.29,4.37 -2.25,4.19c0.08,0.44 0.23,1.34 0.31,1.79l-1.39,0.04c0.12,0.47 0.35,1.42 0.47,1.89l-1.22,0.07l0.06,1.19l-1.36,-0.21c0.14,0.5 0.43,1.48 0.58,1.98l-1.31,0.13c-0.01,0.49 -0.03,1.47 -0.03,1.96c-0.44,-0.01 -1.31,-0.02 -1.75,-0.03c-0.19,1.53 -0.14,3.38 -2.23,3.22c0.09,0.47 0.27,1.4 0.36,1.86l-1.4,-0.23l0.25,1.4l-1.22,-0.43c-0.06,0.62 -0.18,1.87 -0.24,2.49l1.36,-0.49l-0.15,1.31c0.57,-0.07 1.72,-0.22 2.29,-0.29c-0.01,0.8 -0.02,2.4 -0.03,3.2c-9.74,0.31 -19.48,-0.13 -29.22,0l0.14,-1.07c-3.23,-1.35 -6.77,-0.97 -10.18,-0.93l0.03,-0.88c-1.65,-0.37 -3.19,-1.03 -4.8,-1.47l-0.24,-0.57c-2.37,0.06 -4.73,0.04 -7.08,0.07l0.2,-1.17c-1.75,-0.06 -3.49,-0.11 -5.22,-0.15l0.47,1.25l-1.29,-0.2l0.12,1.13l-1.13,-0.03l0.17,1.13l-1.26,-0.28l0.07,0.98c-1.03,0.3 -1.79,0.92 -2.28,1.88c-1.44,0.65 -2.35,1.91 -2.9,3.36l-0.98,-0.21c0.03,0.42 0.11,1.27 0.14,1.7c-2.31,1.03 -3.41,4.15 -6.59,3.4c-1.24,-0.36 -1.97,-1.43 -2.77,-2.32c-1.21,0.88 -2.52,1.59 -3.89,2.16c-2.23,0.02 -4.45,0.11 -6.67,0.19l0.06,1.04c-5.37,0.06 -10.73,0.03 -16.1,-0.02l-0.06,-0.89c-1.78,-0.03 -3.48,-0.42 -5.11,-1.09l0.36,-1.24l-1.4,0.4l0.34,-1.12c-1.48,-0.02 -2.2,-0.77 -2.16,-2.24l-1.13,0.35l0.36,-1.37l-1.29,0.34l0.17,-1.21l-1,0.15l-0.05,-1.11l-0.85,-0.09c-1.77,-3.55 -5.7,-5.37 -7.36,-8.96l-0.91,0.11l0.29,-1.34l-1.39,0.23c0.13,-0.49 0.39,-1.47 0.52,-1.96l-1.17,0.04c0.11,-1.97 -2.49,-2.1 -2.24,-4.1l-0.67,0.1c-0.47,-1.07 -1.17,-1.94 -2.09,-2.62c-0.17,-1.77 -0.26,-3.52 -0.35,-5.27c-0.73,-1.36 -1.36,-2.75 -1.96,-4.15l-0.85,0.08c-0.02,-0.74 -0.05,-2.23 -0.07,-2.97c-1.22,-1.12 -2.08,-2.49 -2,-4.2l-0.94,0.17c0.03,-0.79 0.09,-2.35 0.11,-3.13l-0.92,-0.05c-0.75,-1.94 -1.21,-3.97 -1.16,-6.05l-1.19,0.16c0.09,-0.48 0.27,-1.44 0.36,-1.93l-1.06,-0.12c-0.43,-1.69 -0.47,-3.47 -1.04,-5.1l-0.95,0.04c-0.15,-2.02 -0.23,-4.04 -0.21,-6.06l-1.3,0.33c0.13,-0.51 0.4,-1.53 0.54,-2.05l-1.24,-0.21c0.06,-0.47 0.19,-1.4 0.25,-1.87l-1.29,0.05c0.03,-0.8 0.09,-2.41 0.12,-3.21l-1.28,0.21c0.07,-0.42 0.21,-1.25 0.29,-1.66c-0.9,-0.93 -1.26,-2.09 -1.07,-3.5l-0.85,0.16c-0.71,-2.06 -2.05,-3.9 -2.11,-6.16l-1.09,0.35l0.11,-1.3c-0.49,-0.02 -1.49,-0.07 -1.98,-0.09c0.03,-0.49 0.1,-1.47 0.14,-1.95l-1.2,0.14c-0.01,-1.41 -0.01,-2.81 0,-4.2c-0.46,0.01 -1.38,0.04 -1.83,0.05c-0.01,-0.5 -0.01,-1.49 -0.02,-1.98l-0.97,0.1c-1.35,-3.76 -5.58,-5.35 -7.54,-8.7c-1.59,-0.76 -3.24,-1.46 -4.63,-2.55l0.11,-0.58c-1.99,-0.71 -3.19,-2.6 -5.11,-3.43l0.05,-0.64c-1.17,-0.85 -2.71,-0.67 -3.96,-1.31l0.13,-1.03l-1.33,0.39l0.16,-1.14c-1.72,-0.35 -3.42,-0.76 -5.14,-1.02l0.18,-1.19c-0.5,0.08 -1.49,0.24 -1.99,0.32l0.09,-1.17c-1.12,-0.33 -2.24,-0.64 -3.35,-0.93l0.24,-1.15c-0.46,0.02 -1.38,0.07 -1.84,0.09c-0.22,-0.6 -0.67,-1.81 -0.89,-2.41c-0.13,-1.88 -0.16,-3.76 -0.2,-5.63l-1.3,0.12c0.05,-0.51 0.15,-1.52 0.2,-2.03c-0.48,-0.03 -1.44,-0.08 -1.93,-0.11c0,-0.49 0,-1.47 -0.01,-1.96l-1.24,0.04c0.02,-0.73 0.07,-2.2 0.1,-2.93c-0.47,-0.05 -1.4,-0.15 -1.86,-0.2c0,-0.46 0,-1.39 0,-1.86l-1.13,0.03c0.04,-1.72 0.06,-3.42 0.1,-5.13l-1.12,0.22l0.05,-1.09l-0.95,-0.11c-0.05,-2.03 -0.08,-4.04 -0.08,-6.05l-1.13,0.25l0.39,-1.33l-1.01,0.03c-0.23,-0.56 -0.68,-1.7 -0.9,-2.27c-0.15,-1.57 -0.23,-3.13 -0.28,-4.7l-1.15,0.15c0.01,-0.75 0.02,-2.26 0.03,-3.01l-0.83,0.04c0.49,-2.73 -3.31,-1.39 -3.39,-3.86c-0.88,-0.07 -2.64,-0.22 -3.52,-0.3l-0.09,-1.14c-1,0.37 -2.98,1.11 -3.97,1.48c-0.03,0.46 -0.09,1.36 -0.12,1.81c-1.68,0.01 -3.35,0.01 -5.01,0.02l-0.01,-0.91c-5.7,-2.55 -12.22,0.2 -17.93,-2.32l0.15,-0.9c-1.93,-0.04 -3.86,-0.14 -5.77,-0.27c-1.46,-0.33 -2.89,-0.68 -4.36,-0.83l0.06,-1.05c-0.5,0.06 -1.49,0.18 -1.98,0.24l-0.13,-1c-1.98,-0.01 -3.93,-0.34 -5.77,-1.07c-0.06,-0.24 -0.17,-0.72 -0.23,-0.96c-1.49,-0.14 -2.96,-0.31 -4.42,-0.52l1.06,-0.4c0.45,0.02 1.36,0.06 1.81,0.08c-2.44,-0.92 -5.88,-1.36 -5.98,-4.66c2.28,0.17 2.28,-2.45 2.26,-3.94c-2.27,-5.09 -5.2,-10.26 -4.89,-16.03c0.14,-5.37 -0.32,-10.81 0.77,-16.1c0.69,-4.35 1.76,-8.83 0.71,-13.2c-3.15,-1.17 -4.64,-4.79 -4.04,-8c-3.04,-1.63 -1.9,-5.72 -4.3,-7.9c-3.79,-9.43 -11.22,-16.62 -18.16,-23.78c-2.12,-0.82 -4.18,-1.76 -6.28,-2.6c-4.33,2.05 -8.84,3.58 -13.39,5.03c-2.05,1.93 -4.93,2.48 -7.09,4.24c-3.16,2.41 -5.29,5.83 -7.62,8.99c-4.65,6.08 -9.12,12.29 -13.65,18.46c-0.85,1.56 -2.75,1.62 -4.25,2.1c-5.86,1.74 -12.06,1.48 -18.08,1.11c-3.58,-0.94 -7.21,-1.78 -10.94,-1.7c-6.56,-0.02 -13.19,-0.71 -19.69,0.4c-7.79,0.44 -15.62,0.24 -23.41,0.11c-1.48,-0.43 -2.98,-0.65 -4.51,-0.67l0.06,-0.84c-1.61,-0.49 -3.23,-0.94 -4.83,-1.42l-0.06,-0.88l-1.15,0.25l0.07,-1.13c-0.76,0 -2.28,0.02 -3.04,0.02l0.12,-1.06l-1.16,0.12l-0.01,-1.21c-0.46,0.07 -1.36,0.21 -1.82,0.28l-0.08,-1.02c-1.56,-0.08 -3.19,-0.16 -3.31,-2.09c-0.41,0.04 -1.25,0.13 -1.66,0.17l-0.08,-1.29c-0.49,0.05 -1.48,0.16 -1.97,0.21l0.05,-1.08c-1.08,-0.37 -2.16,-0.71 -3.24,-1.01l0.28,-0.8c-1.25,-1.06 -2.89,-1.45 -4.16,-2.47l0.04,-0.96c-0.47,0.09 -1.43,0.26 -1.9,0.35l-0.07,-0.98c-2.49,-1.09 -4.11,-3.42 -6.49,-4.69c-1.73,-2.27 -4.03,-3.96 -6.18,-5.76c-0.29,-0.23 -0.86,-0.68 -1.15,-0.9c-0.25,-0.25 -0.76,-0.73 -1.01,-0.97l-0.27,-0.78l-1.02,-0.14l0.12,-0.7c-2.27,-0.97 -3.8,-3.02 -5.6,-4.63c-0.96,-1.1 -1.9,-2.31 -3.33,-2.82l-0.17,-0.45c-1.42,-1.06 -2.75,-2.21 -3.91,-3.54l0.14,-0.87l-0.93,0.03c-0.12,-1.14 -0.71,-1.88 -1.78,-2.22c-1.5,-1.59 -2.86,-3.31 -4.21,-5.01c-1.51,-2.47 -4.04,-4.09 -5.5,-6.61l-0.85,-0.09l0.36,-1.23l-1.03,0.23c-0.41,-1 -0.78,-2 -1.11,-3l-0.98,-0.17l-0.04,-1.11l-1.13,0.2c0.04,-0.46 0.13,-1.37 0.17,-1.82l-0.88,-0.11c-0.32,-0.31 -0.94,-0.93 -1.26,-1.24l0.2,-0.95l-1.3,0.12c0.08,-0.46 0.23,-1.38 0.31,-1.84l-1.17,-0.09l0.11,-1.1l-0.86,-0.04c-0.87,-4.13 -4.96,-6.81 -8.25,-9.12l0.07,-0.8c-0.78,0.02 -2.32,0.06 -3.09,0.08l-0.12,-0.87c-0.57,-0.33 -1.71,-0.99 -2.28,-1.31c-0.65,0.33 -1.95,1 -2.6,1.34l0.11,0.78c-3.63,-0.21 -7.17,0.62 -10.68,1.4c-9.24,1.32 -18.71,0.87 -28.01,0.4c-3.61,-1.22 -8.22,-1.71 -11.72,-0.08c-2.85,2.24 -5.41,4.81 -8.6,6.56l0.15,0.72l-1.13,0.07l-0.17,1.05l-0.9,-0.11l0.02,1.09l-0.95,-0.17l-0.08,1.12l-1.17,-0.03l0.12,0.72c-4.3,2.98 -7.7,7.13 -11.28,10.91c-0.21,0.36 -0.62,1.09 -0.82,1.45l-0.83,-0.09l0.06,1.05l-1.1,-0.03l0.18,0.97l-1.05,0.13l-0.22,1.01l-0.92,-0.16l0.08,1.11l-1.17,-0.02c0.02,0.41 0.06,1.22 0.08,1.63c-1.15,0.35 -2.3,0.72 -3.43,1.12c-1.2,-0.29 -2.4,-0.58 -3.59,-0.89l0.05,-1.09c-0.49,0.09 -1.47,0.26 -1.95,0.35l-0.05,-1.16c-1.32,-0.02 -2.65,-0.05 -3.97,-0.08l-0.12,-1.02c-0.44,0.04 -1.33,0.1 -1.78,0.14l-0.12,-1.06c-1.75,-0.2 -3.73,0.31 -5.35,-0.42c-0.87,-1.2 -2.18,-1.75 -3.63,-1.76l-0.01,-0.82c-0.76,0.03 -2.29,0.07 -3.06,0.09l0.24,-1.23l-1.23,0.27l-0.04,-1.11c-0.71,-0.01 -2.12,-0.03 -2.83,-0.04l-0.12,-1.08c-0.98,0.01 -2.95,0.04 -3.94,0.06l0.07,1.2l-1.29,-0.09c0.06,0.46 0.17,1.37 0.23,1.83c-5.19,0.34 -10.4,0.21 -15.59,0.33l0.83,-1.87c5.41,-1.17 13,1.17 16.42,-4.5c3.39,0.72 6.31,2.63 9.43,4.03c7.56,2.25 14.82,5.45 22.47,7.46c4.75,-4.12 8.38,-9.27 12.77,-13.71c6.5,-5.18 12.01,-11.54 19.02,-16.07c2.59,-0.89 5.4,-0.43 8.09,-0.52c10.28,-0.02 20.58,0.18 30.86,-0.12c-1.62,-2.36 -4.66,-1.87 -7.05,-2.64c-6.91,-1.86 -13.92,-3.27 -20.93,-4.67c-0.05,-0.33 -0.15,-0.99 -0.2,-1.32c10.83,0.3 21.58,-0.98 32.37,-1.5c17.6,-2.05 35.36,-2.08 52.99,-3.68c7.67,0.22 15.2,-1.66 22.88,-1.17c-0.09,-0.47 -0.26,-1.4 -0.35,-1.87c-26.78,-15.01 -53.46,-30.21 -80.19,-45.33c-4.76,-2.78 -9.56,-5.51 -14.2,-8.48c4.73,1.72 9.8,2.05 14.62,3.46c17.04,4.13 34.14,8 51.19,12.14c13.78,2.49 27.09,7.79 41.16,8.5c-17.51,-18.47 -34.91,-37.03 -52.38,-55.53c-7.53,-7.99 -15.18,-15.87 -22.44,-24.1c28.73,16.65 57.32,33.55 85.94,50.38c3.38,1.75 6.72,3.62 9.71,6.01c-1.84,-6.32 -5.75,-11.75 -8.18,-17.83c-7.98,-16.05 -15.88,-32.14 -23.8,-48.21c-5.52,-11.48 -11.13,-22.92 -16.82,-34.31c2.26,2.22 4.53,4.45 6.56,6.9c4.35,5.26 9.44,9.86 13.83,15.1c3.87,4.12 7.32,8.63 11.55,12.4c14.51,16.17 29.14,32.25 43.95,48.15c-2.9,-16.02 -5.54,-32.12 -7.73,-48.27c-2.2,-13.52 -4.86,-26.96 -6.55,-40.56c-0.56,-6.14 -2.65,-12.12 -2.22,-18.33c2.31,2.33 3.15,5.54 4.43,8.46c6.25,12.51 11.69,25.41 18.03,37.89c1.87,4.26 3.69,8.56 6.03,12.6c4.91,10.9 10.02,21.72 15.29,32.46c0.75,1.54 1.46,3.19 2.9,4.24c0.99,-12.32 4.36,-24.31 4.81,-36.69c0.94,-3.25 1.6,-6.57 1.99,-9.93c1.8,-14.27 4.34,-28.44 6.07,-42.72c0.84,-5.49 1.05,-11.09 2.69,-16.43m-157.9,210.57c1.94,5.85 6.79,10 10.04,15.08c1.71,2.7 4.22,4.76 6.05,7.39c4.98,1 9.33,-2.03 13.86,-3.51c6.01,-2.48 12.16,-4.58 18.23,-6.9c0.32,-3.39 -2.82,-2.63 -4.98,-3.13c-14.4,-2.94 -28.61,-7.09 -43.2,-8.93m45.08,43.07c-2.38,0.19 -4.76,0.3 -7.14,0.48c3.13,2.3 4.91,7.79 9.49,7.06c3,-3.14 6.74,-5.4 9.91,-8.34c-4.09,0.09 -8.28,-0.28 -12.26,0.8m190.71,62.04c-0.23,3.92 -0.25,7.86 -0.09,11.79c0.92,0.86 1.84,1.74 2.76,2.63c0.04,0.63 0.13,1.89 0.18,2.52c2.78,2.56 -2.26,6.23 1.43,8.23c3.79,2 7.92,3.78 12.32,3.3c0.42,0.39 1.24,1.17 1.65,1.55c1.38,0.25 3.05,-0.04 4.06,1.21c2.69,0.14 5.39,0.08 8.08,0.19c2.74,1.61 6.17,1.27 9.02,2.74c0.45,-0.22 1.35,-0.66 1.8,-0.89c-13.88,-10.91 -27.48,-22.18 -41.21,-33.27z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m46.18,375.11c3.29,-5.06 9.97,-4.08 15.06,-5.52c1.68,-0.7 2.91,0.88 4.26,1.6c5.17,0.89 9.42,4.24 14.35,5.86c3.87,2.03 8.41,1.31 12.4,2.95c5.45,2.15 11.36,1.39 17.07,1.54c1.11,0.96 2.23,1.91 3.35,2.87c5.15,0.24 10.28,-0.25 15.3,-1.44c3.47,-0.44 7.05,-2.37 10.5,-0.8l0.82,1.17c-2.09,0.45 -3.97,1.5 -6.01,2.05c-7.95,0.1 -15.9,0.41 -23.85,0.11l0.27,-1.16l-1.29,0.27l0.11,-1.2c-4.38,0.04 -8.76,-0.03 -13.13,0.11l0.16,-0.9c-2.31,0.03 -4.61,-0.03 -6.92,-0.1c-0.7,-0.64 -1.4,-1.27 -2.1,-1.89c-2.42,0.09 -4.79,-0.45 -7.05,-1.28l0.04,-0.91c-1.34,-0.02 -2.68,-0.08 -4.02,-0.08l-0.1,-0.91c-0.42,0.05 -1.26,0.13 -1.68,0.17c-0.14,-2.64 -3.26,-2.44 -5.06,-3.28c-0.08,-0.28 -0.25,-0.85 -0.34,-1.13l-1.38,0.46c-3.43,-2.87 -8.34,-0.62 -12.4,-1.11c-2.39,2.28 -4.68,4.65 -7.19,6.79l-0.8,0.27l-0.12,1.04l-0.81,-0.16c-0.25,2.03 -2.73,2.47 -2.46,4.8c-0.43,0.14 -1.3,0.42 -1.74,0.57c-0.44,-4.21 2.85,-7.36 4.76,-10.76z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m813.31,410.27c1.93,-1.02 4.13,-0.78 6.25,-0.69c-0.05,0.46 -0.13,1.38 -0.17,1.84l1.37,0.1c-0.09,0.48 -0.26,1.43 -0.34,1.91l1.16,0.2c-0.04,0.46 -0.14,1.37 -0.19,1.83l1.2,0.01c-0.01,0.76 -0.03,2.28 -0.04,3.04l1.17,0.01c-0.1,0.39 -0.29,1.19 -0.38,1.59l0.95,0.72c0.09,0.39 0.27,1.18 0.36,1.58l0.76,0.09c-0.65,2.43 1.96,2.93 2.22,4.98l1.01,0.02c-0.04,0.47 -0.13,1.41 -0.18,1.88c0.4,0.08 1.18,0.22 1.57,0.3c0.69,1.51 0.91,3.21 1.74,4.69l0.93,-0.04l-0.24,1.16l1.1,0.02l-0.23,0.98l1.15,0.06l0.03,1.17l1.1,-0.16c-0.02,0.39 -0.07,1.16 -0.09,1.54c1.05,1.45 2.43,2.64 3.23,4.31l0.8,0.07l-0.1,1.11l1.19,-0.1c-0.02,0.39 -0.06,1.17 -0.08,1.56c2.15,1.25 3.69,3.22 5.24,5.12c1.19,0.93 2.38,1.93 3.12,3.29c0.3,0.03 0.9,0.09 1.2,0.12c1.19,2.96 4.78,3.98 5.86,6.99c-3.21,0.65 -4.68,-2.91 -6.8,-4.63c-10.3,-9.36 -18.6,-20.7 -25.59,-32.68c-2.19,-4.21 -3.05,-9.09 -6.08,-12.85c-2.85,0.22 -5.6,1.28 -8.49,1.04c-0.06,-2.59 2.74,-1.4 4.29,-2.18z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                        <path
+                            d="m862.46,467.16c1.3,0.47 2.55,1.05 3.77,1.75c1,2.72 0.1,5.69 0.21,8.52l1,0.06c0.02,1.49 -0.06,3.22 1.89,3.3c0.05,0.7 0.15,2.09 0.2,2.79l0.96,-0.09c0.07,1.98 0.17,3.97 0.21,5.97l0.9,-0.11c-0.24,5.38 -0.09,10.77 -0.14,16.16l-0.99,-0.02c-0.01,0.65 -0.03,1.96 -0.04,2.61c-1.27,1.16 -0.55,3.7 -2.77,3.75c-0.13,1.19 -0.22,2.39 -0.28,3.6l-1.08,-0.07l0.33,1.18l-0.93,-0.01c-0.32,0.57 -0.97,1.7 -1.29,2.26c0.07,0.42 0.21,1.25 0.28,1.67l-1.33,-0.12l0.26,1.22l-1.23,0.05c0.09,0.47 0.28,1.43 0.37,1.91l-1.37,-0.12c0.04,0.46 0.11,1.39 0.15,1.85c-0.43,0.05 -1.31,0.16 -1.75,0.21c-0.23,1.47 -1.18,2.78 -1.17,4.28c1.95,5.66 0.41,11.81 1.16,17.68c0.38,-0.03 1.13,-0.07 1.5,-0.09c1.47,2.7 -0.01,7.1 3.16,8.59c0.04,1.56 0.08,3.15 0.09,4.74l1.17,-0.25c-0.09,0.5 -0.27,1.51 -0.36,2.01l1.4,0.12c-0.1,0.48 -0.3,1.43 -0.41,1.9l1.1,-0.01c0.01,1.58 0.08,3.19 0.15,4.79c3.25,0.64 1.54,5.07 1.89,7.4l0.89,-0.18c0.08,5.69 0.46,11.38 0.06,17.07l-1.11,-0.09c0.06,0.5 0.19,1.51 0.25,2.01c-2.38,0.08 -4.75,0.14 -7.11,0.17l-0.02,-1.25c2.04,-0.4 4.11,-0.71 6.19,-0.94c-0.17,-5.68 0.23,-11.38 -0.18,-17.04c-0.87,-3.17 -2.43,-6.2 -2.16,-9.59c-1.16,-1.84 -2.32,-3.73 -2.75,-5.89c-1.24,-5.84 -4.7,-10.99 -5.28,-17c-1.27,-5.52 -0.69,-11.18 -0.86,-16.77c3.29,-5.37 7.84,-10.25 9.12,-16.6l-0.69,-0.8c1.75,0.48 1.7,-1.67 2.27,-2.64c2.26,-6.43 1.79,-13.5 0.57,-20.1c-0.49,-3.83 -3.48,-6.74 -4.16,-10.5c-0.25,-1.98 -0.02,-3.98 0.06,-5.96c-0.55,-0.41 -1.64,-1.22 -2.18,-1.63l0.08,-1.75z"
+                            fill="#febd11" stroke="#febd11" stroke-width="0.09" />
+                    </g>
+                    <g id="ed2024_grp">
+                        <path
+                            d="m477.82,11.95c3.89,-3.05 7.56,-6.55 12.2,-8.5c4.84,1.52 9.9,1.84 14.88,2.69c4.53,2.34 8.83,5.25 13.77,6.78c8.43,4.49 17.97,9.42 21.8,18.75c1.47,2.63 3.52,5.13 3.06,8.36c-0.23,8.15 5.81,14.51 12.1,18.78l1.12,-0.54l-0.14,1.7c-0.32,1.21 0.8,2.13 1.34,3.09c4.04,5.23 4.92,12.37 9.65,17.17c3.52,2.54 6.75,5.5 9.48,8.88c1.44,3.02 2.26,6.54 5.11,8.64c2.77,2.97 7.29,2.15 10.42,4.47c6.84,4.08 11.84,10.35 17.63,15.67c2.03,1.8 2.97,4.39 4.23,6.73c1.59,3.04 3.72,5.77 5.18,8.88c2.93,6.89 7.98,12.55 12.7,18.27c3.36,4.86 6.99,9.58 11.31,13.63c2.76,2.46 3.94,6.07 6.02,9.04c3.57,5.15 6.92,10.47 10.55,15.59c3.14,4.52 0.66,10.06 0.21,14.98c-0.18,5.62 -1.28,11.14 -2.74,16.54c-34.85,0.06 -69.69,0 -104.54,0.04c3.91,-8.01 8,-15.94 11.67,-24.06c1.47,-2.85 3.23,-5.59 4.02,-8.73c-1.14,0.88 -2.28,1.77 -3.28,2.82c-9.1,10.59 -18.67,20.78 -28.26,30.92l0.79,-0.9c-12.04,-0.14 -24.08,-0.03 -36.12,-0.06c1.79,-10.92 3.45,-21.85 5.24,-32.76c0.5,-8.48 3.32,-16.66 3.47,-25.17c-2.96,1.83 -3.28,5.61 -4.83,8.44c-8.19,16.38 -15.32,33.29 -23.8,49.52c-7.64,-0.06 -15.29,-0.07 -22.93,0.01c-0.87,-1.76 -1.37,-3.68 -1.5,-5.64c-1.96,-17.38 -5.19,-34.58 -7.18,-51.95c-0.72,-3.85 -0.34,-8.15 -2.66,-11.49c-1.64,5.34 -1.85,10.94 -2.69,16.43c-1.73,14.28 -4.27,28.45 -6.07,42.72c-0.39,3.36 -1.05,6.68 -1.99,9.93c-7.67,-0.08 -15.34,-0.06 -23,-0.01c-2.34,-4.04 -4.16,-8.34 -6.03,-12.6c-6.34,-12.48 -11.78,-25.38 -18.03,-37.89c-1.28,-2.92 -2.12,-6.13 -4.43,-8.46c-0.43,6.21 1.66,12.19 2.22,18.33c1.69,13.6 4.35,27.04 6.55,40.56c-12.07,0.12 -24.15,-0.13 -36.22,0.12c-4.23,-3.77 -7.68,-8.28 -11.55,-12.4c-4.39,-5.24 -9.48,-9.84 -13.83,-15.1c-2.03,-2.45 -4.3,-4.68 -6.56,-6.9c5.69,11.39 11.3,22.83 16.82,34.31c-78,-0.01 -156,-0.02 -234,0.01c3.18,-4.19 5.66,-8.83 7.82,-13.61c5.29,-8.7 9.85,-17.86 15.87,-26.1c3.35,-4.12 6.71,-8.25 9.39,-12.86c2.13,-3.7 5.72,-6.42 7.35,-10.41c0.58,-3.51 -0.03,-7.08 0.31,-10.61c0.55,-5.77 1.42,-11.68 0.2,-17.43c-0.79,-2.39 -0.52,-4.91 -0.4,-7.37l1.22,-0.44l0.73,-0.28c1.45,-3.92 2.03,-8.11 3.61,-12c0.83,-2.54 2.44,-4.95 2.26,-7.73c0,-0.25 0,-0.77 0,-1.03c4.03,0.51 7.44,-1.44 10.35,-4c-0.51,-1.66 -1,-3.33 -1.49,-4.99c2.66,-4.08 7.78,-2.8 11.78,-4.29c6.49,-2.09 13.38,-0.58 20.05,-1.09c7.43,-0.67 14.44,2.67 21.85,2.43c0.83,0.82 1.66,1.65 2.49,2.48c2.35,0.14 4.58,0.86 6.65,1.96c0.47,-0.09 1.42,-0.26 1.89,-0.35c10.32,0.09 20.74,1.39 31.06,-0.13c10.31,1.12 20.72,0.75 31.07,0.32c1.69,-0.09 3.22,-0.89 4.84,-1.33c6.7,1.71 13.77,0.25 20.64,0.7l-0.12,-1.15l-0.11,-1c4.04,-0.14 8.26,0.76 12.12,-0.81l0.17,0.98c2.82,0.24 5.65,-1.21 8.39,-0.17c1.91,-0.93 4.06,-0.61 6.11,-0.53c1.57,0.81 3.35,0.54 5.06,0.6c0.83,-0.57 1.67,-1.15 2.5,-1.74c4.67,-0.22 10.18,1.23 13.67,-2.84c0.48,-0.09 1.42,-0.29 1.9,-0.39c3.4,-2.88 7.05,-5.29 11.09,-7.12c0.23,-0.41 0.67,-1.24 0.89,-1.65l1.41,0.13c5.8,-0.03 11.64,-0.31 17.42,-0.71c8.29,-3.18 17.36,-0.02 25.81,-2.43c2.17,-0.42 3.42,-2.41 4.85,-3.91c7.69,-8.98 16.3,-17.33 22.31,-27.62c2.52,-4.38 5.88,-8.2 8.44,-12.56c2.33,-3.89 6.26,-6.43 8.91,-10.07c1.77,-2.49 4.02,-4.62 5.61,-7.23c0.11,-0.18 0.32,-0.55 0.43,-0.73c0.61,-0.13 1.83,-0.4 2.44,-0.53z"
+                            fill="#ed2024" stroke="#ed2024" stroke-width="0.09" />
+                    </g>
+                    <g id="278e43_grp">
+                        <path
+                            d="m222.01,88.37c2.79,1.83 5.55,3.77 8.7,4.95c11.07,0.36 22.16,0.29 33.24,0.11c9.73,0.35 19.47,0.27 29.21,0.01c1.17,0 2.26,-0.31 3.25,-0.93c4.15,-2 8.98,-1.4 13.42,-1.06l-0.24,0.2c-3.9,0.48 -7.93,-0.19 -11.71,1.08c-1.62,0.44 -3.15,1.24 -4.84,1.33c-10.35,0.43 -20.76,0.8 -31.07,-0.32c-10.32,1.52 -20.74,0.22 -31.06,0.13c-3.23,-1.36 -6.33,-3.09 -8.9,-5.5z"
+                            fill="#278e43" stroke="#278e43" stroke-width="0.09" />
+                        <path
+                            d="m477.64,404.48c4.55,-1.45 9.06,-2.98 13.39,-5.03c2.1,0.84 4.16,1.78 6.28,2.6c6.94,7.16 14.37,14.35 18.16,23.78c2.4,2.18 1.26,6.27 4.3,7.9c-0.6,3.21 0.89,6.83 4.04,8c1.05,4.37 -0.02,8.85 -0.71,13.2c-1.09,5.29 -0.63,10.73 -0.77,16.1c-0.31,5.77 2.62,10.94 4.89,16.03c0.02,1.49 0.02,4.11 -2.26,3.94c0.1,3.3 3.54,3.74 5.98,4.66c-0.45,-0.02 -1.36,-0.06 -1.81,-0.08c-1.64,-0.66 -3.16,-1.52 -4.67,-2.39c-0.32,-2.22 0.81,-4.03 2.14,-5.67c0.34,-2.19 -1.63,-3.61 -2.28,-5.52c-0.84,-2.68 -1.63,-5.37 -2.6,-8c-0.92,-8.41 1.38,-16.71 0.66,-25.08c0.35,-1.53 2.08,-2.72 1.23,-4.44c-1.42,-2.53 -4.29,-4.23 -4.4,-7.39c-1.19,-0.94 -0.92,-2.59 -1.18,-3.89c-1.47,-2.24 -2.11,-4.88 -3.49,-7.15l-1.4,0.58c0.1,-1.57 0.22,-3.13 0.34,-4.69c-0.78,-1 -1.54,-2.01 -2.17,-3.1c-2.85,-5.3 -7.71,-9.04 -11.31,-13.71c-0.77,-0.93 -1.66,-1.75 -2.6,-2.49c-1.56,-0.54 -3.33,-0.77 -4.41,-2.15c-2.09,-0.44 -4,0.25 -5.77,1.27c-2.19,0.48 -4.33,1.03 -6.07,2.52c-3.89,1.5 -8.17,2.49 -11.23,5.55c-2.97,2.88 -5.55,6.15 -7.66,9.71c-3.19,2.9 -4.94,6.92 -7.76,10.12c-2.79,3.15 -4.57,7.13 -7.87,9.82c-4.6,-0.51 -9.02,1.33 -13.63,1.01c-4.87,0.19 -9.5,-1.56 -14.3,-2.03c-7.45,-0.49 -14.93,0.01 -22.38,-0.38c6.5,-1.11 13.13,-0.42 19.69,-0.4c3.73,-0.08 7.36,0.76 10.94,1.7c6.02,0.37 12.22,0.63 18.08,-1.11c1.5,-0.48 3.4,-0.54 4.25,-2.1c4.53,-6.17 9,-12.38 13.65,-18.46c2.33,-3.16 4.46,-6.58 7.62,-8.99c2.16,-1.76 5.04,-2.31 7.09,-4.24z"
+                            fill="#278e43" stroke="#278e43" stroke-width="0.09" />
+                        <path
+                            d="m588.36,510.32c74.87,0.03 149.74,0.01 224.61,0.01c17.84,0.14 35.7,-0.27 53.54,0.21c-1.28,6.35 -5.83,11.23 -9.12,16.6c0.17,5.59 -0.41,11.25 0.86,16.77c0.58,6.01 4.04,11.16 5.28,17c0.43,2.16 1.59,4.05 2.75,5.89c-0.27,3.39 1.29,6.42 2.16,9.59c0.41,5.66 0.01,11.36 0.18,17.04c-2.08,0.23 -4.15,0.54 -6.19,0.94l0.02,1.25c0.01,0.32 0.03,0.96 0.04,1.28c-2.96,0.73 -5.93,1.48 -8.97,1.75l-1.19,-0.81c-1.65,-0.84 -3.45,0.02 -5.1,0.31c-4.98,1.47 -10.65,-0.85 -15.16,2.35c-7.47,-0.7 -14.95,0.81 -22.01,3.15c-4.25,1.38 -6.2,5.9 -7.48,9.81c-1.24,4.27 -3.87,8.09 -4.23,12.62c-2.11,3.97 -3.37,8.4 -6.13,12.01c-3.16,4.1 -5.47,8.8 -8.87,12.73c0.6,1.26 1.21,2.52 1.84,3.78c-4.42,0.04 -8.83,0.04 -13.24,0.09c-6.78,0.08 -13.22,-2.32 -19.85,-3.3c-5.76,-0.82 -11.27,-3.34 -17.17,-2.98c-1.22,0.14 -2.69,-0.12 -3.57,0.93c-4.41,4.07 -7.99,9.06 -13.11,12.32c-1.4,-0.72 -2.77,-1.47 -4.23,-2c-3.83,0.44 -7.05,3.4 -11.06,2.93c-5.62,-0.28 -11.28,0.31 -16.88,-0.28c-6.28,-2.28 -8.31,-9.32 -13.21,-13.27c-4.06,-3.43 -7.39,-7.67 -9.96,-12.3c-0.74,-3.82 -0.79,-8.08 -4.12,-10.74c-0.05,-2.18 -0.21,-4.41 -1.95,-5.95c-1.33,-3.5 -3.36,-6.85 -3.42,-10.7c-0.6,-0.79 -1.2,-1.57 -1.78,-2.34c-0.89,-4.85 -2.93,-9.41 -4.82,-13.93c-1.54,-5.56 -3.61,-11.19 -7.34,-15.68c-2.92,-3.41 -2.82,-8.6 -6.48,-11.44c-3.16,-2.54 -6.39,-4.97 -9.7,-7.29c-3.1,-2.09 -5.45,-5.48 -9.33,-6.18c-5.09,-1.12 -9.47,-4.11 -13.61,-7.13c-0.02,-1.82 -0.04,-3.64 -0.07,-5.46c-3.25,-3.86 -5,-8.67 -7.51,-12.98c-0.95,-1.44 0.3,-2.77 1.07,-3.89c-2.36,-3.97 -4.95,-8 -5.49,-12.71z"
+                            fill="#278e43" stroke="#278e43" stroke-width="0.09" />
+                    </g>
+                    <g id="white_grp">
+                        <path
+                            d="m108.98,221.59c78,-0.03 156,-0.02 234,-0.01c7.92,16.07 15.82,32.16 23.8,48.21c2.43,6.08 6.34,11.51 8.18,17.83c-2.99,-2.39 -6.33,-4.26 -9.71,-6.01c-28.62,-16.83 -57.21,-33.73 -85.94,-50.38c7.26,8.23 14.91,16.11 22.44,24.1c17.47,18.5 34.87,37.06 52.38,55.53c-14.07,-0.71 -27.38,-6.01 -41.16,-8.5c-17.05,-4.14 -34.15,-8.01 -51.19,-12.14c-4.82,-1.41 -9.89,-1.74 -14.62,-3.46c4.64,2.97 9.44,5.7 14.2,8.48c26.73,15.12 53.41,30.32 80.19,45.33c0.09,0.47 0.26,1.4 0.35,1.87c-7.68,-0.49 -15.21,1.39 -22.88,1.17c-17.63,1.6 -35.39,1.63 -52.99,3.68c-10.79,0.52 -21.54,1.8 -32.37,1.5c0.05,0.33 0.15,0.99 0.2,1.32c7.01,1.4 14.02,2.81 20.93,4.67c2.39,0.77 5.43,0.28 7.05,2.64c-10.28,0.3 -20.58,0.1 -30.86,0.12c-2.69,0.09 -5.5,-0.37 -8.09,0.52c-7.01,4.53 -12.52,10.89 -19.02,16.07c-4.39,4.44 -8.02,9.59 -12.77,13.71c-7.65,-2.01 -14.91,-5.21 -22.47,-7.46c-3.12,-1.4 -6.04,-3.31 -9.43,-4.03c-3.42,5.67 -11.01,3.33 -16.42,4.5l-0.83,1.87c-1.17,-0.13 -2.37,-0.16 -3.48,-0.55c-3.45,-1.57 -7.03,0.36 -10.5,0.8c-5.02,1.19 -10.15,1.68 -15.3,1.44c-1.12,-0.96 -2.24,-1.91 -3.35,-2.87c-5.71,-0.15 -11.62,0.61 -17.07,-1.54c-3.99,-1.64 -8.53,-0.92 -12.4,-2.95c-4.93,-1.62 -9.18,-4.97 -14.35,-5.86c-1.35,-0.72 -2.58,-2.3 -4.26,-1.6c-5.09,1.44 -11.77,0.46 -15.06,5.52c-1.91,3.4 -5.2,6.55 -4.76,10.76c0,0.38 0,1.16 0,1.55c-0.51,0.02 -1.52,0.07 -2.02,0.09c0.04,0.5 0.14,1.5 0.18,2l-1.37,-0.23l0.5,1.44l-1.44,-0.52l0.44,1.5l-1.53,-0.37l0.6,1.45l-1.52,-0.58l0.49,1.53l-1.48,-0.58l0.4,1.53l-1.51,-0.41l0.41,1.45c-0.51,-0.07 -1.54,-0.22 -2.06,-0.29c0.01,0.5 0.01,1.52 0.02,2.03c-0.39,-0.01 -1.17,-0.02 -1.55,-0.03c-2.97,0.5 -5.48,2.37 -8.42,2.98c-3.45,0.49 -7.05,0.22 -10.31,-1.07c-1.65,-0.31 -2.12,-1.98 -1.5,-3.4c2.35,-4.8 4.36,-9.82 5.58,-15.01c-1.08,-4.16 -2.75,-8.14 -4.3,-12.14c-1.3,-3.64 -4.39,-6.1 -7.06,-8.71c1.13,-5.75 4.4,-10.77 6.2,-16.32c5.58,-10.15 12.88,-19.34 21.26,-27.34c6.78,-5.89 14.03,-11.18 20.99,-16.85c7.31,-4.63 13.29,-10.93 19.19,-17.18c1.71,-2 2.36,-4.63 3.61,-6.9c2.37,-4.74 6.78,-8.17 8.74,-13.15c2.35,-5.8 4.87,-11.56 8.12,-16.92c1.34,-3.46 3.03,-6.82 5.33,-9.74c4.36,-4.26 7.92,-9.24 11.57,-14.09z"
+                            fill="#ffffff" stroke="#ffffff" stroke-width="0.09" />
+                        <path
+                            d="m358.1,221.67c12.07,-0.25 24.15,0 36.22,-0.12c2.19,16.15 4.83,32.25 7.73,48.27c-14.81,-15.9 -29.44,-31.98 -43.95,-48.15z"
+                            fill="#ffffff" stroke="#ffffff" stroke-width="0.09" />
+                        <path
+                            d="m414.04,221.61c7.66,-0.05 15.33,-0.07 23,0.01c-0.45,12.38 -3.82,24.37 -4.81,36.69c-1.44,-1.05 -2.15,-2.7 -2.9,-4.24c-5.27,-10.74 -10.38,-21.56 -15.29,-32.46z"
+                            fill="#ffffff" stroke="#ffffff" stroke-width="0.09" />
+                        <path
+                            d="m459.13,221.62c7.64,-0.08 15.29,-0.07 22.93,-0.01c-3.72,9.1 -8.32,17.79 -12.35,26.76c-2.03,3.26 -2.76,7.48 -5.9,9.94c-0.69,-12.34 -4.4,-24.32 -4.68,-36.69z"
+                            fill="#ffffff" stroke="#ffffff" stroke-width="0.09" />
+                        <path
+                            d="m494.35,269.73c2.54,-16.06 5.39,-32.05 7.63,-48.15c12.04,0.03 24.08,-0.08 36.12,0.06l-0.79,0.9c-14.12,15.92 -28.66,31.44 -42.96,47.19z"
+                            fill="#ffffff" stroke="#ffffff" stroke-width="0.09" />
+                        <path
+                            d="m553.16,221.59c34.85,-0.04 69.69,0.02 104.54,-0.04c-0.28,2.94 -0.93,5.82 -2.06,8.55c-1.82,4.39 -0.87,9.25 -0.9,13.87c2.23,0.59 4.4,1.51 5.99,3.26c2.68,2.78 5.81,5.18 8.02,8.38c4.87,7.03 1.54,15.99 3.99,23.77c2.74,3.26 5.17,6.81 8.36,9.67c7.21,6.72 12.37,15.5 15.28,24.88c0.57,5.43 0.16,10.92 0.12,16.38c-4,-0.03 -10.62,1.54 -10.03,6.71c0.19,1.4 -0.6,4.32 1.67,4.24c4.37,0.22 8.46,2.07 12.84,2.1c2.33,0.15 4.69,0.14 7,0.58c2.7,0.65 4.33,3.14 5.98,5.18c3.01,4.33 7.28,7.59 10.23,11.98c2.37,3.56 6.57,5.13 9.4,8.26c8.57,6.04 17.91,11.22 25.26,18.84c3.04,3 5.34,6.63 8.19,9.79c2.77,2.25 5.76,4.3 7.81,7.29c2.54,3.89 7.53,4.51 11.08,7.15c0.49,0.03 1.46,0.08 1.95,0.1c7.05,0.18 14.09,-0.11 21.14,-0.08c2.89,0.24 5.64,-0.82 8.49,-1.04c3.03,3.76 3.89,8.64 6.08,12.85c6.99,11.98 15.29,23.32 25.59,32.68c2.12,1.72 3.59,5.28 6.8,4.63c0.39,0 1.16,-0.01 1.55,-0.02c-0.01,0.53 -0.02,1.59 -0.02,2.12c0.52,-0.11 1.56,-0.32 2.08,-0.42l-0.36,1.38l1.4,-0.13c-0.03,0.52 -0.1,1.57 -0.14,2.09c0.51,-0.1 1.52,-0.3 2.02,-0.4c-0.01,0.24 -0.04,0.73 -0.05,0.97l-0.08,1.75c0.54,0.41 1.63,1.22 2.18,1.63c-0.08,1.98 -0.31,3.98 -0.06,5.96c0.68,3.76 3.67,6.67 4.16,10.5c1.22,6.6 1.69,13.67 -0.57,20.1c-0.57,0.97 -0.52,3.12 -2.27,2.64l0.69,0.8c-17.84,-0.48 -35.7,-0.07 -53.54,-0.21c-74.87,0 -149.74,0.02 -224.61,-0.01c-0.43,-1.9 -1.36,-3.63 -2.25,-5.34c-3.42,-1.87 -7.18,-3.65 -9.22,-7.15c-11.43,-16.46 -22.83,-32.92 -34.27,-49.37c-2.7,-4.51 -6.94,-8.23 -7.94,-13.61c7.28,0.92 13.53,5.13 20.47,7.24c26.53,10.88 53.29,21.19 79.79,32.14c-2.48,-3.58 -6.3,-5.76 -9.61,-8.45c-25.6,-20.54 -51.87,-40.25 -77.28,-61.03c5.56,1.05 11.25,0.63 16.83,1.49c3.7,0.5 7.44,0.24 11.16,0.52c11.97,1.45 23.97,2.5 35.99,3.12c8.27,1.32 16.64,1.55 24.95,2.54c6.79,-0.25 13.44,1.8 20.25,1.03c-33.88,-13.64 -68.22,-26.11 -102.19,-39.52c2.64,-1.17 5.52,-1.53 8.36,-1.97c9.54,-1.93 18.94,-4.54 28.5,-6.39c10.49,-1.94 20.78,-4.73 31.22,-6.92c11.75,-2.01 23.19,-5.54 34.94,-7.53c0.73,-0.32 2.18,-0.96 2.91,-1.28c-6.32,-0.76 -12.64,-1.35 -18.99,-1.62c-6.57,-1.12 -13.28,-0.28 -19.83,-1.46c-4.99,-0.72 -10.06,-0.06 -15.05,-0.77c-9.04,-1.07 -18.14,-1.75 -27.26,-1.53c0.73,-0.29 1.46,-0.58 2.19,-0.87c-9.77,0.71 -19.38,-1.34 -29.13,-1.23c2.97,-3.17 7.27,-4.47 10.88,-6.73c28.26,-16.5 57.21,-31.81 85.15,-48.85c-9.48,2.77 -19.29,4.28 -28.79,6.99c-7.89,1.88 -15.88,3.37 -23.71,5.49c-9.25,2.52 -18.71,4.13 -27.96,6.63c-8.73,1.92 -17.33,4.86 -26.35,4.99c4.93,-5.01 9.36,-10.5 14.4,-15.41c5.76,-5.57 10.75,-11.87 16.48,-17.47c8.2,-8.15 15.79,-16.86 23.81,-25.17c5.16,-6.21 11.4,-11.44 16.38,-17.8c-2.48,0.11 -4.85,0.73 -6.82,2.23c-28.43,16.82 -57.06,33.32 -85.37,50.33c10.19,-22.25 21.48,-43.98 32.16,-66z"
+                            fill="#ffffff" stroke="#ffffff" stroke-width="0.09" />
+                        <path
+                            d="m289.89,363.11c14.59,1.84 28.8,5.99 43.2,8.93c2.16,0.5 5.3,-0.26 4.98,3.13c-6.07,2.32 -12.22,4.42 -18.23,6.9c-4.53,1.48 -8.88,4.51 -13.86,3.51c-1.83,-2.63 -4.34,-4.69 -6.05,-7.39c-3.25,-5.08 -8.1,-9.23 -10.04,-15.08z"
+                            fill="#ffffff" stroke="#ffffff" stroke-width="0.09" />
+                        <path
+                            d="m334.97,406.18c3.98,-1.08 8.17,-0.71 12.26,-0.8c-3.17,2.94 -6.91,5.2 -9.91,8.34c-4.58,0.73 -6.36,-4.76 -9.49,-7.06c2.38,-0.18 4.76,-0.29 7.14,-0.48z"
+                            fill="#ffffff" stroke="#ffffff" stroke-width="0.09" />
+                        <path
+                            d="m525.68,468.22c13.73,11.09 27.33,22.36 41.21,33.27c-0.45,0.23 -1.35,0.67 -1.8,0.89c-2.85,-1.47 -6.28,-1.13 -9.02,-2.74c-2.69,-0.11 -5.39,-0.05 -8.08,-0.19c-1.01,-1.25 -2.68,-0.96 -4.06,-1.21c-0.41,-0.38 -1.23,-1.16 -1.65,-1.55c-4.4,0.48 -8.53,-1.3 -12.32,-3.3c-3.69,-2 1.35,-5.67 -1.43,-8.23c-0.05,-0.63 -0.14,-1.89 -0.18,-2.52c-0.92,-0.89 -1.84,-1.77 -2.76,-2.63c-0.16,-3.93 -0.14,-7.87 0.09,-11.79z"
+                            fill="#ffffff" stroke="#ffffff" stroke-width="0.09" />
+                    </g>
+                </g>
+                <pattern id="checkermap" width="128" height="128" patternUnits="userSpaceOnUse">
+                    <g transform="translate(8, 14) scale(0.055)">
+                        <use href="#kmap" />
+                    </g>
+                    <g transform="translate(72, 78) scale(0.055)">
+                        <use href="#kmap" />
+                    </g>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#checkermap)" />
+        </svg>
+    </div>
+    <div class="bg-flag"></div>
+    <div class="bg-grid"></div>
+
+    <!-- ═══ COMMAND PALETTE ═══ -->
+    <div class="cmd-palette-overlay" id="cmdPalette" role="dialog" aria-modal="true">
+        <div class="cmd-palette">
+            <input type="text" class="cmd-input" id="cmdInput"
+                placeholder="گەڕان بۆ فەرمانەکان... (بۆ نموونە: تێم، تاریک، پاككردنەوە)" autocomplete="off">
+            <div class="cmd-list" id="cmdList"></div>
+        </div>
+    </div>
+
+    <!-- ═══ SETTINGS PANEL ═══ -->
+    <aside class="settings-panel" id="settingsPanel">
+        <div class="settings-toggle" onclick="toggleSettings()" aria-label="Settings">⚙️</div>
+
+        <!-- Wrap contents so overflow-y doesn't clip the absolutely positioned toggle! -->
+        <div class="settings-panel-inner"
+            style="max-height: calc(100vh - 60px); overflow-y: auto; overflow-x: hidden; padding-right: 8px; margin-right: -4px;">
+            <h3 style="margin-bottom: 20px;">ڕێکخستنەکان</h3>
+
+            <label>تێمی ڕەنگەکان</label>
+            <div class="theme-grid">
+                <!-- Dark themes -->
+                <div
+                    style="font-size:10px;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;grid-column:1/-1;">
+                    🌙 شەوانە (Dark)</div>
+                <button class="theme-btn active" data-theme="default" onclick="applyTheme('default',   this)">مۆدێرن
+                    (شین)</button>
+                <button class="theme-btn" data-theme="kurdistan" onclick="applyTheme('kurdistan', this)">کوردستان
+                    ☀️</button>
+                <button class="theme-btn" data-theme="neon" onclick="applyTheme('neon',      this)">نێۆن (Neon)</button>
+                <button class="theme-btn" data-theme="soft" onclick="applyTheme('soft',      this)">نەرم (Soft)</button>
+                <button class="theme-btn" data-theme="night" onclick="applyTheme('night',     this)">🌌 شەو
+                    (Night)</button>
+                <!-- Light themes -->
+                <div
+                    style="font-size:10px;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin:10px 0 4px;grid-column:1/-1;">
+                    ☀️ ڕۆژانە (Light)</div>
+                <button class="theme-btn" data-theme="white" onclick="applyTheme('white',     this)">⬜ سپی
+                    (White)</button>
+                <button class="theme-btn" data-theme="day" onclick="applyTheme('day',       this)">🌤 ڕۆژ (Day)</button>
+                <button class="theme-btn" data-theme="color" onclick="applyTheme('color',     this)">🎨
+                    ڕەنگاوڕەنگ</button>
+                <button class="theme-btn" data-theme="sakura" onclick="applyTheme('sakura',    this)">🌸
+                    سەرباری</button>
+            </div>
+
+            <label style="display:block; margin-top: 24px; margin-bottom:10px;">فۆنتی سیستەم</label>
+
+            <!-- Font Picker — each option is rendered in its own face -->
+            <div id="fontPickerWrap"
+                style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;padding:8px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(0,0,0,0.15);">
+
+                <div
+                    style="font-size:10px;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;">
+                    🌐 سیستەم</div>
+                <!-- System / Web fonts -->
+                <button class="font-pick-btn active" data-font="'Inter', 'Tahoma', sans-serif"
+                    onclick="changeFont(this.dataset.font, this)" style="font-family:'Inter','Tahoma',sans-serif;">
+                    <span class="fp-name">Inter (Default)</span>
+                    <span class="fp-preview">Aa — سێ سیستەم</span>
+                </button>
+                <button class="font-pick-btn" data-font="'Tahoma', sans-serif"
+                    onclick="changeFont(this.dataset.font, this)" style="font-family:'Tahoma',sans-serif;">
+                    <span class="fp-name">Tahoma</span>
+                    <span class="fp-preview">Aa — سێ سیستەم</span>
+                </button>
+                <button class="font-pick-btn" data-font="Georgia, serif" onclick="changeFont(this.dataset.font, this)"
+                    style="font-family:Georgia,serif;">
+                    <span class="fp-name">Georgia</span>
+                    <span class="fp-preview">Aa — Kurdish Text</span>
+                </button>
+                <button class="font-pick-btn" data-font="monospace" onclick="changeFont(this.dataset.font, this)"
+                    style="font-family:monospace;">
+                    <span class="fp-name">Monospace</span>
+                    <span class="fp-preview">Aa — Code 1234</span>
+                </button>
+
+                <div
+                    style="font-size:10px;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin:10px 0 2px;">
+                    🅺 کوردی — Rabar</div>
+                <!-- Rabar family -->
+                <button class="font-pick-btn" data-font="'Rabar_001', 'Tahoma', sans-serif"
+                    onclick="changeFont(this.dataset.font, this)" style="font-family:'Rabar_001','Tahoma',sans-serif;">
+                    <span class="fp-name">Rabar 001 (Bold)</span>
+                    <span class="fp-preview">سێ کوردستان Solin</span>
+                </button>
+                <button class="font-pick-btn" data-font="'Rabar_022', 'Tahoma', sans-serif"
+                    onclick="changeFont(this.dataset.font, this)" style="font-family:'Rabar_022','Tahoma',sans-serif;">
+                    <span class="fp-name">Rabar 022</span>
+                    <span class="fp-preview">سێ کوردستان Solin</span>
+                </button>
+                <button class="font-pick-btn" data-font="'Rabar_023', 'Tahoma', sans-serif"
+                    onclick="changeFont(this.dataset.font, this)" style="font-family:'Rabar_023','Tahoma',sans-serif;">
+                    <span class="fp-name">Rabar 023 (Bold)</span>
+                    <span class="fp-preview">سێ کوردستان Solin</span>
+                </button>
+
+                <div
+                    style="font-size:10px;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin:10px 0 2px;">
+                    🅽 NRT</div>
+                <!-- NRT family -->
+                <button class="font-pick-btn" data-font="'NRT Reg', 'Tahoma', sans-serif"
+                    onclick="changeFont(this.dataset.font, this)" style="font-family:'NRT Reg','Tahoma',sans-serif;">
+                    <span class="fp-name">NRT Regular</span>
+                    <span class="fp-preview">سێ کوردستان Solin</span>
+                </button>
+                <button class="font-pick-btn" data-font="'NRT', 'Tahoma', sans-serif"
+                    onclick="changeFont(this.dataset.font, this)" style="font-family:'NRT','Tahoma',sans-serif;">
+                    <span class="fp-name">NRT Bold</span>
+                    <span class="fp-preview">سێ کوردستان Solin</span>
+                </button>
+
+                <div
+                    style="font-size:10px;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin:10px 0 2px;">
+                    🅱 Bahij Nazanin</div>
+                <!-- Bahij Nazanin -->
+                <button class="font-pick-btn" data-font="'Bahij Nazanin', 'Times New Roman', serif"
+                    onclick="changeFont(this.dataset.font, this)"
+                    style="font-family:'Bahij Nazanin','Times New Roman',serif;">
+                    <span class="fp-name">Bahij Nazanin</span>
+                    <span class="fp-preview">سێ کوردستان Solin</span>
+                </button>
+
+                <div
+                    style="font-size:10px;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin:10px 0 2px;">
+                    🅧 XB Niloofar</div>
+                <!-- XB Niloofar -->
+                <button class="font-pick-btn" data-font="'XB Niloofar', 'Times New Roman', serif"
+                    onclick="changeFont(this.dataset.font, this)"
+                    style="font-family:'XB Niloofar','Times New Roman',serif;">
+                    <span class="fp-name">XB Niloofar</span>
+                    <span class="fp-preview">سێ کوردستان Solin</span>
+                </button>
+            </div>
+
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 20px;">
+                Engine: Solin v1.0 <br> Copyright © 2026 Luqman Karimi.
+            </p>
+        </div>
+    </aside>
+
+    <!-- ═══ VIRTUAL KEYBOARD PANEL ═══ -->
+    <div class="vk-panel" id="vkPanel" role="dialog" aria-label="Virtual Keyboard">
+        <div class="vk-header">
+            <span class="vk-title">⌨️ کیبۆردی مەجازی — Virtual Keyboard</span>
+            <button class="vk-close" id="vkCloseBtn" aria-label="Close keyboard">✕</button>
+        </div>
+        <div class="vk-tab-bar">
+            <button class="vk-tab active" id="vkTabSorani" onclick="switchVkLayout('sorani')">کوردی سۆرانی</button>
+            <button class="vk-tab" id="vkTabLatin" onclick="switchVkLayout('latin')">Kurdî Latînî</button>
+        </div>
+        <div class="vk-keys" id="vkKeys"></div>
+    </div>
+
+    <div class="app-wrapper" id="appWrapper">
+
+        <header class="app-header animate-enter">
+            <div class="magnetic-wrap">
+                <div class="header-badge" onclick="toggleSettings()">
+                    <span
+                        style="width:8px;height:8px;background:var(--accent);border-radius:50%;box-shadow:0 0 10px var(--accent);"></span>
+                    سۆلین - Solin
+                </div>
+            </div>
+            <h2 class="app-title">پلاتفۆرمی وەرگێڕان <br> Pilatfoṟmî Wergêṟan</h2>
+            <p style="color: var(--text-secondary); margin-top: 10px;">Soranî ⟷ Latînî | Rich Text | Virtual Keyboard |
+                Enterprise Performance</p>
+            <p style="color: var(--text-secondary); margin-top: 10px;">سۆرانی ⟷ لاتینی </p>
+        </header>
+
+        <section class="glass-premium draggable-zone animate-enter delay-1" draggable="true" id="translatorSection">
+            <div class="translator-grid">
+
+                <!-- ── Sorani Column ── -->
+                <div class="text-column" id="colSorani">
+                    <div class="file-drop-zone">فایلەکە لێرە بەربدە (Drop .txt file)</div>
+                    <div class="text-box-header">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div title="Kurdistan (KU)"
+                                style="width:32px;height:22px;border-radius:4px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:flex;flex-direction:column;border:1px solid var(--glass-border);flex-shrink:0;">
+                                <div style="height:33.33%;background-color:#ED2024;"></div>
+                                <div
+                                    style="height:33.33%;background-color:#FFFFFF;display:flex;justify-content:center;align-items:center;position:relative;">
+                                    <div
+                                        style="width:6.5px;height:6.5px;background-color:#FDB913;border-radius:50%;box-shadow:0 0 3px rgba(253,185,19,0.6);">
+                                    </div>
+                                </div>
+                                <div style="height:33.33%;background-color:#278E43;"></div>
+                            </div>
+                            <div>
+                                <h3 style="font-size:16px;display:flex;align-items:center;gap:6px;">
+                                    کوردی سۆرانی
+                                    <span
+                                        style="font-size:10px;background:color-mix(in srgb,var(--primary) 20%,transparent);color:var(--primary-light);padding:2px 6px;border-radius:4px;border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);font-weight:800;letter-spacing:1px;">KU</span>
+                                </h3>
+                                <span style="font-size:11px;color:var(--text-muted)">RTL • Smart Detect</span>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <button class="kb-toggle-btn" id="kbBtnSorani" title="کیبۆردی مەجازی"
+                                onclick="openVk('sorani')" aria-label="Open Sorani virtual keyboard">⌨️</button>
+                            <button class="btn btn-ghost" onclick="clearText('soraniText')">ڕەشکردنەوە</button>
+                        </div>
+                    </div>
+                    <!-- Quill editor mounts here -->
+                    <div class="quill-wrapper" id="soraniEditorWrap">
+                        <div id="soraniEditor" dir="rtl"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 12px;">
+                        <div style="font-size:12px; color:var(--text-muted);" id="soraniStats">0 وشە • 0 پیت</div>
+                        <button id="btnToLatin" class="btn btn-action-active" onclick="requestConversion('toLatin')">
+                            گۆڕین بۆ لاتینی &nbsp;←
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ── Swap ── -->
+                <div class="swap-col">
+                    <div class="magnetic-wrap">
+                        <button class="swap-btn" onclick="swapLanguages()" aria-label="Swap Languages">⇄</button>
+                    </div>
+                </div>
+
+                <!-- ── Latin Column ── -->
+                <div class="text-column" id="colLatin">
+                    <div class="file-drop-zone">فایلەکە لێرە بەربدە (Drop .txt file)</div>
+                    <div class="text-box-header">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span style="font-size:24px;">🔤</span>
+                            <div>
+                                <h3 style="font-size:16px;">Kurdî Latînî</h3>
+                                <span style="font-size:11px;color:var(--text-muted)">LTR • Solin Script</span>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <button class="kb-toggle-btn" id="kbBtnLatin" title="Virtual Keyboard"
+                                onclick="openVk('latin')" aria-label="Open Latin virtual keyboard">⌨️</button>
+                            <button class="btn btn-ghost" onclick="copyText('latinText')">📋 کۆپیکردن</button>
+                        </div>
+                    </div>
+                    <!-- Quill editor mounts here -->
+                    <div class="quill-wrapper" id="latinEditorWrap">
+                        <div id="latinEditor" dir="ltr"></div>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; margin-top: 12px; flex-direction:row-reverse;">
+                        <div style="font-size:12px; color:var(--text-muted); text-align:left;" id="latinStats">0 words •
+                            0 chars</div>
+                        <button id="btnToSorani" class="btn btn-action-inactive"
+                            onclick="requestConversion('toSorani')">
+                            گۆڕین بۆ سۆرانی &nbsp;→
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-bar"
+                style="display:flex;gap:12px;justify-content:center;margin-top:16px;padding:0 32px 28px;flex-wrap:wrap;">
+                <button class="btn btn-ghost" onclick="exportTXT()" style="min-width:130px;">💾 Save as .txt</button>
+                <button class="btn btn-ghost" onclick="exportWord()" style="min-width:130px;">📄 Send to Word</button>
+                <button class="btn btn-ghost" onclick="exportPDF()" style="min-width:130px;">📑 Create PDF</button>
+                <button class="btn btn-ghost" onclick="printText()" style="min-width:130px;">🖨️ Print</button>
+            </div>
+        </section>
+
+        <section class="glass-premium draggable-zone animate-enter delay-2" draggable="true" id="dictSection">
+            <div class="section-header">
+                <div class="section-icon">📖</div>
+                <div style="flex-grow: 1;">
+                    <div class="section-title">فەرهەنگی تایبەت (Custom Dictionary)</div>
+                    <div class="section-subtitle">لێرە وشە تایبەتەکانت زیاد بکە (وەک: مەهاباد، بتلیس)</div>
+                </div>
+                <button class="btn btn-ghost" onclick="toggleElement('dictBody')">شاردنەوە / پیشاندان</button>
+            </div>
+
+            <div class="dict-body collapsed" id="dictBody">
+                <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:16px; align-items:end;">
+                    <div>
+                        <label style="font-size:12px;color:var(--text-muted);margin-bottom:8px;display:block;">وشەی
+                            سۆرانی</label>
+                        <input type="text" id="soraniInput" class="modern-input" placeholder="نموونە: مەهاباد">
+                    </div>
+                    <div>
+                        <label style="font-size:12px;color:var(--text-muted);margin-bottom:8px;display:block;">لاتینی
+                            (Latin)</label>
+                        <input type="text" id="latinInput" class="modern-input" dir="ltr" placeholder="Mehabad">
+                    </div>
+                    <div class="magnetic-wrap">
+                        <button class="btn btn-primary" onclick="addCustomWord()">＋ زێدەکردن</button>
+                    </div>
+                </div>
+
+                <div
+                    style="margin-top:16px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                    <div style="flex-grow:1;">
+                        <input type="text" id="dictSearchInput" class="modern-input"
+                            placeholder="🔍 گەڕان بەدوای وشەدا... (Search words)"
+                            oninput="window.dictCurrentPage=1; updateDictTable()" style="padding:10px 14px;width:100%;">
+                    </div>
+                    <div>
+                        <select id="dictPageSize" class="modern-input" onchange="updateDictTable()"
+                            style="padding:10px 14px;min-width:120px;background-color:var(--bg-card);cursor:pointer;">
+                            <option value="10" selected>10 وشە</option>
+                            <option value="25">25 وشە</option>
+                            <option value="50">50 وشە</option>
+                            <option value="100">100 وشە</option>
+                            <option value="all">All (هەمووی)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="dict-table-wrap">
+                    <table class="dict-table">
+                        <thead>
+                            <tr>
+                                <th>سۆرانی</th>
+                                <th dir="ltr">Latin</th>
+                                <th style="width:140px;text-align:center;">کردار</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dictTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="dictPaginationWrap"
+                    style="display:none;justify-content:space-between;align-items:center;margin-top:16px;padding:0 10px;">
+                    <button id="dictBtnPrev" class="btn btn-ghost" onclick="changeDictPage(-1)"
+                        style="padding:6px 12px;border-radius:8px;">← پێشوو</button>
+                    <div id="dictPageInfo" style="font-size:13px;color:var(--text-muted);font-weight:500;">پەڕەی 1 لە 1
+                    </div>
+                    <button id="dictBtnNext" class="btn btn-ghost" onclick="changeDictPage(1)"
+                        style="padding:6px 12px;border-radius:8px;">دواتر →</button>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- /app-wrapper -->
+
+    <div class="toast" id="toast"></div>
+
+    <!-- ═══ Quill JS ═══ -->
+    <script src="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.js"></script>
+
+    <!-- ═══ Solin Pro Toolbar — plug-and-play ═══ -->
+    <link rel="stylesheet" href="toolbar.css">
+    <script src="toolbar.js"></script>
+
+    <script>
+        /* ═══════════════════════════════════════
+           ENTERPRISE ARCHITECTURE: STATE & INIT
+        ═══════════════════════════════════════ */
+        const defaultDict = { 'مەهاباد': 'Mahabad', 'بتلیس': 'Bitlis' };
+        let customDict = JSON.parse(localStorage.getItem('solin_dict')) || defaultDict;
+        if (Object.keys(customDict).length === 0) customDict = defaultDict;
+
+        /* ═══════════════════════════════════════
+           QUILL RICH-TEXT EDITORS
+        ═══════════════════════════════════════ */
+        const TOOLBAR_OPTIONS = [
+            [{ list: 'ordered' }, { list: 'bullet' }, { align: [] }],
+            [{ header: [1, 2, 3, false] }],
+            [{ color: [] }, { background: [] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            ['clean'],
+            ['link', 'image']
+        ];
+
+        window.quillSorani = new Quill('#soraniEditor', {
+            theme: 'snow',
+            placeholder: 'دەقە سۆرانییەکە لێرە بنووسە یان فایلی .txt ڕابکێشە ئێرە...',
+            modules: { toolbar: false }  // toolbar.js replaces native toolbar
+        });
+        window.quillLatin = new Quill('#latinEditor', {
+            theme: 'snow',
+            placeholder: 'Encam li vir e... An jî pelê bikişîne vir',
+            modules: { toolbar: false }  // toolbar.js replaces native toolbar
+        });
+        // Force RTL on the Sorani editor root
+        quillSorani.root.setAttribute('dir', 'rtl');
+        quillLatin.root.setAttribute('dir', 'ltr');
+
+        // Manually trigger toolbar attach after all scripts settle
+        setTimeout(function () {
+            if (window.SolinProToolbar) {
+                window.SolinProToolbar.attach();
+            } else {
+                console.error('[Solin] SolinProToolbar not found on window — check toolbar.js loaded');
+            }
+        }, 200);
+
+        // ── Compatibility shims so ALL original code using .value works unchanged ──
+        // elSorani.value reads / writes plain text from the Quill instance.
+        // The setter uses _suppressSync to prevent translation feedback loops.
+        let _suppressSync = false;
+
+        const elSorani = {
+            get value() { return quillSorani.getText().replace(/\n$/, ''); },
+            set value(v) {
+                _suppressSync = true;
+                quillSorani.setText(v || '');
+                _suppressSync = false;
+            }
+        };
+        const elLatin = {
+            get value() { return quillLatin.getText().replace(/\n$/, ''); },
+            set value(v) {
+                _suppressSync = true;
+                quillLatin.setText(v || '');
+                _suppressSync = false;
+            }
+        };
+
+        // Init table
+        updateDictTable();
+
+        /* ═══════════════════════════════════════
+           UI MICRO-INTERACTIONS & EFFECTS
+        ═══════════════════════════════════════ */
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.className = `toast ${type} show`;
+            t.innerHTML = `${type === 'success' ? '✓' : '⚠'} ${msg}`;
+            setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        function toggleElement(id) {
+            document.getElementById(id).classList.toggle('collapsed');
+        }
+
+        // Magnetic Buttons Logic (unchanged from original)
+        document.querySelectorAll('.magnetic-wrap').forEach(wrap => {
+            const btn = wrap.querySelector('.btn, .swap-btn, .header-badge');
+            if (!btn) return;
+            wrap.addEventListener('mousemove', (e) => {
+                const rect = wrap.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+            });
+            wrap.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0px, 0px)';
+            });
+        });
+
+        // Typing effect on Quill wrappers (visual pulsing)
+        function applyTypingEffect(wrapId) {
+            const wrap = document.getElementById(wrapId);
+            wrap.classList.add('typing-active');
+            clearTimeout(wrap._typingTimeout);
+            wrap._typingTimeout = setTimeout(() => wrap.classList.remove('typing-active'), 500);
+        }
+
+        quillSorani.on('text-change', () => {
+            if (_suppressSync) return;
+            applyTypingEffect('soraniEditorWrap');
+            updateStats();
+            smartDirectionDetect(quillSorani);
+        });
+        quillLatin.on('text-change', () => {
+            if (_suppressSync) return;
+            applyTypingEffect('latinEditorWrap');
+            updateStats();
+            smartDirectionDetect(quillLatin);
+        });
+
+        // ── smartDirectionDetect works on Quill instances now ──
+        function smartDirectionDetect(quillInstance) {
+            const val = quillInstance.getText().trim();
+            if (!val) return;
+            const isLatin = /^[a-zA-Zçşêîûḻṟ]/.test(val);
+            quillInstance.root.setAttribute('dir', isLatin ? 'ltr' : 'rtl');
+        }
+
+        function updateStats() {
+            const sVal = elSorani.value;
+            const lVal = elLatin.value;
+            const sWords = sVal.trim() ? sVal.trim().split(/\s+/).length : 0;
+            const lWords = lVal.trim() ? lVal.trim().split(/\s+/).length : 0;
+            document.getElementById('soraniStats').textContent = `${sWords} وشە • ${sVal.length} پیت`;
+            document.getElementById('latinStats').textContent = `${lWords} words • ${lVal.length} chars`;
+        }
+
+        // ── Original functions preserved exactly ──
+        function copyText(id) {
+            // id is 'latinText' (original call signature kept)
+            const txt = id === 'latinText' ? elLatin.value : elSorani.value;
+            if (!txt) return showToast('هیچ دەقێک نییە بۆ کۆپیکردن!', 'error');
+            navigator.clipboard.writeText(txt).then(() => showToast('بە سەرکەوتوویی کۆپی کرا!'));
+        }
+
+        function clearText(id) {
+            // id is 'soraniText' (original call signature kept)
+            if (id === 'soraniText') {
+                elSorani.value = '';
+                elLatin.value = '';
+            } else {
+                elLatin.value = '';
+            }
+            updateStats();
+        }
+
+        function swapLanguages() {
+            const tempS = elSorani.value;
+            const tempL = elLatin.value;
+            elSorani.value = tempL;
+            elLatin.value = tempS;
+            smartDirectionDetect(quillSorani);
+            smartDirectionDetect(quillLatin);
+            updateStats();
+        }
+
+        // Focus → active button styling (using Quill selection events)
+        quillSorani.on('selection-change', (range) => {
+            if (!range) return;
+            const btnLatin = document.getElementById('btnToLatin');
+            const btnSorani = document.getElementById('btnToSorani');
+            btnLatin.classList.replace('btn-action-inactive', 'btn-action-active');
+            btnSorani.classList.replace('btn-action-active', 'btn-action-inactive');
+        });
+        quillLatin.on('selection-change', (range) => {
+            if (!range) return;
+            const btnLatin = document.getElementById('btnToLatin');
+            const btnSorani = document.getElementById('btnToSorani');
+            btnSorani.classList.replace('btn-action-inactive', 'btn-action-active');
+            btnLatin.classList.replace('btn-action-active', 'btn-action-inactive');
+        });
+
+        /* ═══════════════════════════════════════
+           DRAG & DROP SYSTEM (Layout + Files)
+        ═══════════════════════════════════════ */
+        const draggables = document.querySelectorAll('.draggable-zone');
+        const appWrapper = document.getElementById('appWrapper');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => draggable.classList.add('dragging'));
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+                draggables.forEach(d => d.classList.remove('drag-over'));
+            });
+            draggable.addEventListener('dragenter', (e) => {
+                e.preventDefault();
+                if (!draggable.classList.contains('dragging')) draggable.classList.add('drag-over');
+            });
+            draggable.addEventListener('dragleave', () => draggable.classList.remove('drag-over'));
+            draggable.addEventListener('dragover', e => e.preventDefault());
+            draggable.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const draggingEl = document.querySelector('.dragging');
+                if (draggingEl && draggingEl !== draggable) {
+                    const aOrder = draggingEl.style.order || '0';
+                    const bOrder = draggable.style.order || '0';
+                    draggingEl.style.order = bOrder;
+                    draggable.style.order = aOrder || '1';
+                }
+                draggable.classList.remove('drag-over');
+            });
+        });
+
+        // File Drop for each column (updated to use Quill setText)
+        ['colSorani', 'colLatin'].forEach(colId => {
+            const col = document.getElementById(colId);
+            const quill = colId === 'colSorani' ? quillSorani : quillLatin;
+            col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
+            col.addEventListener('dragleave', e => { e.preventDefault(); col.classList.remove('drag-over'); });
+            col.addEventListener('drop', e => {
+                e.preventDefault(); col.classList.remove('drag-over');
+                const file = e.dataTransfer.files[0];
+                if (file && file.type === 'text/plain') {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        _suppressSync = true;
+                        quill.setText(ev.target.result);
+                        _suppressSync = false;
+                        updateStats();
+                        showToast('فایلەکە بە سەرکەوتوویی خوێندرایەوە');
+                    };
+                    reader.readAsText(file);
+                } else {
+                    showToast('تەنها فایلی .txt ڕێگەپێدراوە', 'error');
+                }
+            });
+        });
+
+        /* ═══════════════════════════════════════
+           LIVE CUSTOMIZATION & THEMES
+        ═══════════════════════════════════════ */
+        function toggleSettings() {
+            document.getElementById('settingsPanel').classList.toggle('open');
+        }
+
+        const themes = {
+            /* ── Dark themes ── */
+            default: { primary: '#6c63ff', primaryLight: '#8b85ff', accent: '#43e97b', bg: '#0d0d1a', mode: 'dark' },
+            kurdistan: { primary: '#278e43', primaryLight: '#5dba7d', accent: '#fdb913', bg: '#111812', danger: '#eb2323', mode: 'dark' },
+            neon: { primary: '#ff00ff', primaryLight: '#ff70ff', accent: '#00ffff', bg: '#050014', mode: 'dark' },
+            soft: { primary: '#8b5cf6', primaryLight: '#b89cf8', accent: '#f472b6', bg: '#1f1d2b', mode: 'dark' },
+            night: {
+                primary: '#4fc3f7', primaryLight: '#81d4fa', accent: '#ffd54f', bg: '#01060f',
+                danger: '#ef5350', mode: 'dark'
+            },
+            /* ── Light themes ── */
+            white: {
+                primary: '#5552d4', primaryLight: '#7b78f5', accent: '#00c853', bg: '#f8f8ff',
+                textPrimary: '#111122', textSecondary: 'rgba(17,17,34,0.7)', textMuted: 'rgba(17,17,34,0.42)',
+                bgCard: 'rgba(0,0,0,0.04)', bgCardHover: 'rgba(0,0,0,0.07)',
+                glassBorder: 'rgba(0,0,0,0.1)', glassShine: 'rgba(0,0,0,0.06)',
+                shadowCard: '0 12px 40px rgba(0,0,0,0.14)', mode: 'light'
+            },
+            day: {
+                primary: '#1565c0', primaryLight: '#42a5f5', accent: '#00897b', bg: '#eef2ff',
+                textPrimary: '#0d1340', textSecondary: 'rgba(13,19,64,0.72)', textMuted: 'rgba(13,19,64,0.44)',
+                bgCard: 'rgba(21,101,192,0.07)', bgCardHover: 'rgba(21,101,192,0.12)',
+                glassBorder: 'rgba(21,101,192,0.18)', glassShine: 'rgba(255,255,255,0.7)',
+                shadowCard: '0 12px 48px rgba(21,101,192,0.15)', mode: 'light'
+            },
+            color: {
+                primary: '#e91e8b', primaryLight: '#f06292', accent: '#ff9800', bg: '#fef5fb',
+                textPrimary: '#2d0020', textSecondary: 'rgba(45,0,32,0.72)', textMuted: 'rgba(45,0,32,0.44)',
+                bgCard: 'rgba(233,30,139,0.06)', bgCardHover: 'rgba(233,30,139,0.1)',
+                glassBorder: 'rgba(233,30,139,0.16)', glassShine: 'rgba(255,255,255,0.65)',
+                shadowCard: '0 12px 48px rgba(233,30,139,0.12)', mode: 'light'
+            },
+            sakura: {
+                primary: '#c2185b', primaryLight: '#f48fb1', accent: '#ff7043', bg: '#fff8f9',
+                textPrimary: '#3b0621', textSecondary: 'rgba(59,6,33,0.72)', textMuted: 'rgba(59,6,33,0.44)',
+                bgCard: 'rgba(194,24,91,0.06)', bgCardHover: 'rgba(194,24,91,0.1)',
+                glassBorder: 'rgba(194,24,91,0.16)', glassShine: 'rgba(255,255,255,0.7)',
+                shadowCard: '0 12px 48px rgba(194,24,91,0.12)', mode: 'light'
+            }
+        };
+
+        function applyTheme(name, triggerEl) {
+            const t = themes[name];
+            if (!t) return;
+            const R = document.documentElement;
+
+            // Core colour vars
+            R.style.setProperty('--primary', t.primary);
+            R.style.setProperty('--primary-light', t.primaryLight || t.primary);
+            R.style.setProperty('--accent', t.accent);
+            R.style.setProperty('--bg-base', t.bg);
+            if (t.danger) R.style.setProperty('--danger', t.danger);
+
+            // Light vs Dark mode variables
+            if (t.mode === 'light') {
+                R.style.setProperty('--text-primary', t.textPrimary || '#111122');
+                R.style.setProperty('--text-secondary', t.textSecondary || 'rgba(17,17,34,0.7)');
+                R.style.setProperty('--text-muted', t.textMuted || 'rgba(17,17,34,0.42)');
+                R.style.setProperty('--bg-card', t.bgCard || 'rgba(0,0,0,0.04)');
+                R.style.setProperty('--bg-card-hover', t.bgCardHover || 'rgba(0,0,0,0.07)');
+                R.style.setProperty('--glass-border', t.glassBorder || 'rgba(0,0,0,0.1)');
+                R.style.setProperty('--glass-shine', t.glassShine || 'rgba(0,0,0,0.06)');
+                R.style.setProperty('--shadow-card', t.shadowCard || '0 12px 40px rgba(0,0,0,0.14)');
+                document.body.setAttribute('data-theme-mode', 'light');
+            } else {
+                // Reset to default dark values
+                R.style.setProperty('--text-primary', '#f0f0ff');
+                R.style.setProperty('--text-secondary', 'rgba(240,240,255,0.7)');
+                R.style.setProperty('--text-muted', 'rgba(240,240,255,0.4)');
+                R.style.setProperty('--bg-card', 'rgba(255,255,255,0.03)');
+                R.style.setProperty('--bg-card-hover', 'rgba(255,255,255,0.05)');
+                R.style.setProperty('--glass-border', 'rgba(255,255,255,0.08)');
+                R.style.setProperty('--glass-shine', 'rgba(255,255,255,0.12)');
+                R.style.setProperty('--shadow-card', '0 24px 64px rgba(0,0,0,0.6)');
+                document.body.removeAttribute('data-theme-mode');
+            }
+
+            // Update active button
+            document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = triggerEl || document.querySelector(`.theme-btn[data-theme="${name}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
+            localStorage.setItem('solin_theme', name);
+        }
+
+        function changeFont(fontName, triggerEl) {
+            document.documentElement.style.setProperty('--font-family', fontName);
+            localStorage.setItem('solin_font', fontName);
+            // Update active state on font picker buttons
+            document.querySelectorAll('.font-pick-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = triggerEl || document.querySelector(`.font-pick-btn[data-font="${fontName}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+
+        // Restore saved settings
+        const savedTheme = localStorage.getItem('solin_theme');
+        if (savedTheme && themes[savedTheme]) applyTheme(savedTheme);
+        const savedFont = localStorage.getItem('solin_font');
+        if (savedFont) changeFont(savedFont);
+
+        /* ═══════════════════════════════════════
+           COMMAND PALETTE (CTRL+K)
+        ═══════════════════════════════════════ */
+        const cmdOverlay = document.getElementById('cmdPalette');
+        const cmdInput = document.getElementById('cmdInput');
+        const cmdList = document.getElementById('cmdList');
+
+        const commands = [
+            { title: 'گۆڕین بۆ لاتینی (Convert to Latin)', action: () => requestConversion('toLatin') },
+            { title: 'گۆڕین بۆ سۆرانی (Convert to Sorani)', action: () => requestConversion('toSorani') },
+            { title: 'پاككردنەوەی سۆرانی (Clear Sorani)', action: () => clearText('soraniText') },
+            { title: 'کۆپیکردنی لاتینی (Copy Latin)', action: () => copyText('latinText') },
+            { title: 'کردنەوەی ڕێکخستنەکان (Settings)', action: toggleSettings },
+            { title: 'تێمی کوردستان', action: () => applyTheme('kurdistan') },
+            { title: 'کیبۆردی سۆرانی (Sorani Keyboard)', action: () => openVk('sorani') },
+            { title: 'کیبۆردی لاتینی (Latin Keyboard)', action: () => openVk('latin') },
+        ];
+
+        window.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                cmdOverlay.classList.toggle('active');
+                if (cmdOverlay.classList.contains('active')) {
+                    cmdInput.value = ''; renderCommands(commands);
+                    setTimeout(() => cmdInput.focus(), 100);
+                }
+            }
+            if (e.key === 'Escape') {
+                cmdOverlay.classList.remove('active');
+                closeVk();
+            }
+        });
+        cmdInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            renderCommands(commands.filter(c => c.title.toLowerCase().includes(term)));
+        });
+        function renderCommands(cmds) {
+            cmdList.innerHTML = cmds.map((c, i) =>
+                `<div class="cmd-item" tabindex="0" onclick="execCmd(${commands.indexOf(c)})">${c.title}</div>`
+            ).join('');
+        }
+        window.execCmd = function (index) { commands[index].action(); cmdOverlay.classList.remove('active'); };
+
+        /* ═══════════════════════════════════════
+           DICTIONARY LOGIC  (unchanged)
+        ═══════════════════════════════════════ */
+        function escHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function escAttr(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+        function updateDictTable() {
+            const body = document.getElementById('dictTableBody');
+            const searchInput = document.getElementById('dictSearchInput');
+            const sizeSelect = document.getElementById('dictPageSize');
+            const filterTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const pageSize = sizeSelect ? sizeSelect.value : 'all';
+
+            let entries = Object.entries(customDict);
+            if (filterTerm) entries = entries.filter(([s, l]) => s.toLowerCase().includes(filterTerm) || l.toLowerCase().includes(filterTerm));
+
+            if (typeof window.dictCurrentPage === 'undefined') window.dictCurrentPage = 1;
+            let totalItems = entries.length;
+            let limit = pageSize === 'all' ? totalItems : parseInt(pageSize, 10);
+            if (!limit || isNaN(limit)) limit = totalItems || 1;
+            let totalPages = Math.ceil(totalItems / limit) || 1;
+            if (window.dictCurrentPage > totalPages) window.dictCurrentPage = totalPages;
+            if (window.dictCurrentPage < 1) window.dictCurrentPage = 1;
+            let pageEntries = entries.slice((window.dictCurrentPage - 1) * limit, window.dictCurrentPage * limit);
+
+            const paginationWrap = document.getElementById('dictPaginationWrap');
+            if (paginationWrap) {
+                if (pageSize === 'all' || totalItems <= limit) {
+                    paginationWrap.style.display = 'none';
+                } else {
+                    paginationWrap.style.display = 'flex';
+                    document.getElementById('dictPageInfo').textContent = `پەڕەی ${window.dictCurrentPage} لە ${totalPages}`;
+                    document.getElementById('dictBtnPrev').disabled = (window.dictCurrentPage === 1);
+                    document.getElementById('dictBtnPrev').style.opacity = (window.dictCurrentPage === 1) ? '0.3' : '1';
+                    document.getElementById('dictBtnNext').disabled = (window.dictCurrentPage === totalPages);
+                    document.getElementById('dictBtnNext').style.opacity = (window.dictCurrentPage === totalPages) ? '0.3' : '1';
+                }
+            }
+
+            if (pageEntries.length === 0) {
+                body.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">هیچ وشەیەک نەدۆزرایەوە</td></tr>`;
+                return;
+            }
+            body.innerHTML = pageEntries.map(([s, l]) => `
+            <tr>
+                <td>${escHtml(s)}</td>
+                <td dir="ltr">${escHtml(l)}</td>
+                <td style="text-align:center;display:flex;gap:6px;justify-content:center;">
+                    <button class="btn" style="padding:4px 8px;background:var(--bg-card);color:var(--text-primary);font-size:12px;border:1px solid var(--glass-border);" onclick="editDictWord('${escAttr(s)}','${escAttr(l)}')">دەستکاری</button>
+                    <button class="btn" style="padding:4px 8px;background:var(--danger);color:#fff;font-size:12px;" onclick="deleteDictWord('${escAttr(s)}')">سڕینەوە</button>
+                </td>
+            </tr>
+        `).join('');
+        }
+
+        function addCustomWord() {
+            const s = document.getElementById('soraniInput').value.trim();
+            const l = document.getElementById('latinInput').value.trim();
+            if (!s || !l) return showToast('هەردوو خانەکە پڕ بکەرەوە', 'error');
+            customDict[s] = l;
+            localStorage.setItem('solin_dict', JSON.stringify(customDict));
+            updateDictTable();
+            document.getElementById('soraniInput').value = '';
+            document.getElementById('latinInput').value = '';
+            showToast('بە سەرکەوتوویی زیاد کرا');
+        }
+
+        window.deleteDictWord = function (s) {
+            delete customDict[s];
+            localStorage.setItem('solin_dict', JSON.stringify(customDict));
+            updateDictTable();
+            showToast('وشەکە سڕایەوە', 'error');
+        };
+
+        window.changeDictPage = function (dir) {
+            if (typeof window.dictCurrentPage === 'undefined') window.dictCurrentPage = 1;
+            window.dictCurrentPage += dir;
+            updateDictTable();
+        };
+
+        window.editDictWord = function (s, l) {
+            delete customDict[s];
+            localStorage.setItem('solin_dict', JSON.stringify(customDict));
+            updateDictTable();
+            document.getElementById('soraniInput').value = s;
+            document.getElementById('latinInput').value = l;
+            document.getElementById('soraniInput').focus();
+            showToast('کلاسەکان گەڕێندرانەوە بۆ دەستکاری', 'success');
+        };
+
+        /* ═══════════════════════════════════════
+           WEB WORKER CONVERSION ENGINE
+        ═══════════════════════════════════════ */
+        const workerFunction = function () {
+            self.onmessage = function (e) {
+                const { type, text, dict, auto, reqId } = e.data;
+                let result = '';
+                try {
+                    if (type === 'toLatin') result = convertToLatinLogic(text, dict);
+                    else result = convertToSoraniLogic(text, dict);
+                    self.postMessage({ status: 'success', text: result, type, auto, reqId });
+                } catch (err) {
+                    self.postMessage({ status: 'error', message: err.toString(), auto });
+                }
+            };
+
+            function convertToLatinLogic(text, customDict) {
+                const vowels = ['a', 'e', 'ê', 'i', 'î', 'o', 'u', 'û'];
+                const C = "[bcdfghjklmnpqrsştvwxyzçşḻṟx̱ẖʿ]";
+                const WB = "[\\s\\u200C.,؟!؛:\\-\\u2013\\u2014\\(\\)\\[\\]\\\"\\'<>]";
+                let t = text;
+
+                // ١. چارەسەری کێشەی فەرهەنگەکە: ڕیزکردن بەپێی درێژی و لابردنی مەرجی کۆتایی
+                const sortedDictKeys = Object.keys(customDict).sort((a, b) => b.length - a.length);
+                for (let sorani of sortedDictKeys) {
+                    let latin = customDict[sorani];
+                    const regex = new RegExp(`(^|${WB})${sorani}`, 'g');
+                    t = t.replace(regex, `$1_EX_${latin}_EX_`);
+                }
+
+                t = t.replace(/،/g, ',');
+                t = t.replace(/ییی/g, 'yîy').replace(/یی/g, 'îy');
+                t = t.replace(new RegExp(`(^|${WB})و(${WB}|$)`, 'g'), '$1_CONJ_$2');
+                t = t.replace(new RegExp(`(^|${WB})و`, 'g'), '$1w');
+                t = t.replace(new RegExp(`(^|${WB})ی`, 'g'), '$1y');
+                t = t.replace(/ئی/g, 'î').replace(/ئوو/g, 'û').replace(/ئۆ/g, 'o')
+                    .replace(/ئێ/g, 'ê').replace(/ئە/g, 'e').replace(/ئا/g, 'a').replace(/ئ/g, '');
+
+                const map = {
+                    'ڵ': 'ḻ', 'ڕ': 'ṟ', 'چ': 'ç', 'ژ': 'j', 'ش': 'ş', 'ێ': 'ê', 'ۆ': 'o', 'ا': 'a', 'ە': 'e',
+                    'ب': 'b', 'پ': 'p', 'ت': 't', 'ج': 'c', 'ح': 'ẖ', 'خ': 'x', 'د': 'd', 'ر': 'r', 'ز': 'z',
+                    'س': 's', 'ع': 'ʿ', 'غ': 'x̱', 'ف': 'f', 'ڤ': 'v', 'ق': 'q', 'ک': 'k', 'ك': 'k', 'گ': 'g', 'ل': 'l',
+                    'م': 'm', 'ن': 'n', 'ھ': 'h', 'ه': 'h', 'وو': 'Û', 'و': 'W', 'ی': 'Y', '؟': '?'
+                };
+                for (const [s, l] of Object.entries(map)) t = t.split(s).join(l);
+
+                t = t.replace(/([aeêiîouû])Û(?![aeêiîouûÛ])/gi, '$1wwi');
+                t = t.replace(/Ûe/g, 'ûwe').replace(/Ûa/g, 'ûwa').replace(/Û/g, 'û');
+                t = t.replace(/WY/g, 'wî');
+
+                // ٢. چارەسەری کێشەی (یون): ناسینەوەی YW لە دوای پیتە نەبزوێنەکان
+                t = t.replace(new RegExp(`(${C})YW`, 'gi'), '$1îw');
+
+                t = t.replace(/([aeêoû])îy/gi, '$1yîy');
+
+                let chars = t.split(''); let changed = true;
+                const bReg = new RegExp(WB);
+                while (changed) {
+                    changed = false;
+                    for (let i = 0; i < chars.length; i++) {
+                        if (chars[i] === 'W' || chars[i] === 'Y') {
+                            let prev = null, next = null;
+                            for (let j = i - 1; j >= 0; j--) { if (bReg.test(chars[j])) break; if (/[a-zA-Zêûîçşḻṟx̱ẖʿ]/.test(chars[j])) { prev = chars[j].toLowerCase(); break; } }
+                            for (let j = i + 1; j < chars.length; j++) { if (bReg.test(chars[j])) break; if (/[a-zA-Zêûîçşḻṟx̱ẖʿ]/.test(chars[j])) { next = chars[j].toLowerCase(); break; } }
+                            if ((prev && vowels.includes(prev)) || (next && vowels.includes(next))) { chars[i] = chars[i] === 'W' ? 'w' : 'y'; changed = true; }
+                        }
+                    }
+                }
+
+                t = chars.map(c => c === 'W' ? 'u' : (c === 'Y' ? 'î' : c)).join('');
+
+                // ---------------------------------------------------------
+                // ٣. چارەسەری زیرەکی بزرۆکە بۆ کۆتایی وشەکان و پێش پیتە نەبزوێنەکانی تر
+                // O = پیتە نەبزوێنە توندەکان (Obstruents)
+                // S = پیتە نەبزوێنە دەنگدارەکان (Sonorants)
+                const O = "[bptcçdkqfvsşzxẖʿgjh]";
+                const S = "[mnlrṟḻ]";
+
+                // چارەسەرەکە لێرەدایە: (|${C}) زیاد کرا بۆ مەرجەکە
+                // واتە ئەگەر لەدوایان پیتێکی نەبزوێنی تر هات (وەک 'k' لە kirdinî)، یان کۆتایی وشە بوو، ئەوا بزرۆکە دەوێت
+                t = t.replace(new RegExp(`(${O})(${S})(?=${WB}|$|${C})`, 'gi'), '$1i$2');
+                // ---------------------------------------------------------
+
+                t = t.replace(/rdn/gi, 'rdin').replace(/stn/gi, 'stin').replace(/rtn/gi, 'rtin')
+                    .replace(/ştn/gi, 'ştin').replace(/wtn/gi, 'wtin').replace(/xtn/gi, 'xtin')
+                    .replace(/ndn/gi, 'ndin').replace(/ntn/gi, 'ntin');
+                t = t.replace(/([aeêiîouû])nn(?![aeêiîouû])/gi, '$1nin');
+
+                const iClusters = {
+                    'agr': 'agir', 'grft': 'girift', 'krd': 'kird', 'brd': 'bird', 'mrd': 'mird', 'xst': 'xist',
+                    'drêj': 'dirêj', 'kst': 'kist', 'jmn': 'jmin', 'jmêr': 'jimêr', 'jmar': 'jimar', 'rng': 'ring',
+                    'bgr': 'bigr', 'şnt': 'şint', 'sraîl': 'srayil', 'pakstan': 'pakistan', 'ʿasm': 'ʿasim',
+                    'nşîn': 'nişîn', 'ndraw': 'ndiraw', 'slm': 'silm', 'metrs': 'metirs', 'ziyatr': 'ziyatir',
+                    'ktr': 'ktir', 'wrb': 'wirb', 'yşt': 'yişt'
+                };
+                for (const [c, r] of Object.entries(iClusters)) t = t.replace(new RegExp(c, 'gi'), r);
+
+                t = t.replace(new RegExp(`(^|${WB})(${C})(${C})`, 'gi'), '$1$2i$3');
+                t = t.replace(new RegExp(`wn(?=${WB}|$)`, 'gi'), 'win');
+                t = t.replace(new RegExp(`(${C})m(?=${WB}|$)`, 'gi'), '$1im');
+                t = t.replace(/([aeêiîouû])(\s+)_CONJ_/gi, '$1$2w');
+                t = t.replace(/_CONJ_/g, 'u');
+                t = t.replace(/_EX_(.*?)_EX_/g, '$1');
+
+                const consAndBounds = `[bcdfghjklmnpqrsştvwxyzçşḻṟx̱ẖʿ\\s.,؟!؛:\\-'"()\\[\\]<>]|$`;
+                t = t.replace(new RegExp(`îy(?=${consAndBounds})`, 'gi'), 'î');
+                t = t.replace(/wîa/gi, 'wya').replace(/wîe/gi, 'wye').replace(/wîê/gi, 'wyê');
+                t = t.replace(new RegExp(`(^|${WB})diw`, 'gi'), '$1dw');
+
+                // ---------------------------------------------------------
+                // ٤. گەورەکردنی پیتی یەکەمی سەرەتای ڕستەکان (Sentence Case)
+                // هەر پیتێک لە سەرەتای دەقەکە بێت، یان بکەوێتە دوای (. ! ?) و بۆشاییەک
+                t = t.replace(/(^|[\.\?\!]\s+)([a-zçşêîûḻṟx̱ẖʿ])/g, function (match, boundary, letter) {
+                    return boundary + letter.toUpperCase();
+                });
+                // ---------------------------------------------------------
+                return t;
+            }
+
+            function convertToSoraniLogic(text, customDict) {
+                let t = text.toLowerCase();
+                const WB_SORANI = "[\\s\\u200C.,؟!؛:\\-\\u2013\\u2014\\(\\)\\[\\]\\\"\\'<>]";
+                t = t.replace(new RegExp(`(^|${WB_SORANI})u(?=${WB_SORANI}|$)`, 'gi'), '$1و');
+                t = t.replace(new RegExp(`(^|${WB_SORANI})w(?=${WB_SORANI}|$)`, 'gi'), '$1و');
+                t = t.replace(new RegExp(`(^|${WB_SORANI})([aeêiîouû])`, 'gi'), '$1ئ$2');
+                t = t.replace(/i/g, '');
+                t = t.replace(/ئîsrayl/g, 'ئیسرائیل');
+                const map = {
+                    'ḻ': 'ڵ', 'ṟ': 'ڕ', 'ç': 'چ', 'j': 'ژ', 'ş': 'ش', 'ê': 'ێ', 'û': 'وو', 'î': 'ی', 'o': 'ۆ',
+                    'w': 'و', 'u': 'و', 'a': 'ا', 'e': 'ە',
+                    'b': 'ب', 'p': 'پ', 't': 'ت', 'c': 'ج', 'ẖ': 'ح', 'x': 'خ', 'd': 'د', 'r': 'ر', 'z': 'ز',
+                    's': 'س', 'ʿ': 'ع', 'x̱': 'غ', 'f': 'ف', 'v': 'ڤ', 'q': 'ق', 'k': 'ک', 'g': 'گ', 'l': 'ل',
+                    'm': 'م', 'n': 'ن', 'h': 'ه', 'y': 'ی', '?': '؟', ',': '،', ';': '؛'
+                };
+                for (const [l, s] of Object.entries(map)) t = t.split(l).join(s);
+                return t;
+            }
+        };
+
+        const blob = new Blob([`(${workerFunction.toString()})()`], { type: 'application/javascript' });
+        const converterWorker = new Worker(URL.createObjectURL(blob));
+        let _autoReqId = 0;
+
+        converterWorker.onmessage = function (e) {
+            const { status, text, type, message, auto, reqId } = e.data;
+            if (status === 'error') {
+                if (!auto) showToast('هەڵەیەک ڕوویدا لە کاتی وەرگێڕان', 'error');
+                console.error('[Solin Worker]', message); return;
+            }
+            if (auto && reqId !== _autoReqId) return; // stale response
+
+            // Use the shim setters (they set _suppressSync internally)
+            if (type === 'toLatin') {
+                elLatin.value = text;
+                smartDirectionDetect(quillLatin);
+            } else {
+                elSorani.value = text;
+                smartDirectionDetect(quillSorani);
+            }
+            updateStats();
+            if (!auto) showToast('پرۆسەکە بە سەرکەوتوویی جێبەجێ کرا');
+        };
+
+        function requestConversion(type) {
+            const sourceText = type === 'toLatin' ? elSorani.value : elLatin.value;
+            if (!sourceText.trim()) return showToast('دەقێک بنووسە تکایە', 'error');
+            showToast('لە پرۆسەدایە...', 'success');
+            converterWorker.postMessage({ type, text: sourceText, dict: customDict });
+        }
+        /* ═══════════════════════════════════════
+           REAL-TIME BIDIRECTIONAL AUTO-CONVERSION
+        ═══════════════════════════════════════ */
+        function debounce(fn, wait) {
+            let timer;
+            return function (...args) { clearTimeout(timer); timer = setTimeout(() => fn.apply(this, args), wait); };
+        }
+
+        function autoConvert(type) {
+            if (_suppressSync) return; // triggered by our own setText — skip
+            const src = (type === 'toLatin') ? elSorani.value : elLatin.value;
+            if (!src.trim()) {
+                if (type === 'toLatin') elLatin.value = '';
+                else elSorani.value = '';
+                updateStats(); return;
+            }
+            const reqId = ++_autoReqId;
+            converterWorker.postMessage({ type, text: src, dict: customDict, auto: true, reqId });
+        }
+
+        const _debouncedToLatin = debounce(() => autoConvert('toLatin'), 280);
+        const _debouncedToSorani = debounce(() => autoConvert('toSorani'), 280);
+
+        quillSorani.on('text-change', (delta, oldDelta, source) => { if (source === 'user') _debouncedToLatin(); });
+        quillLatin.on('text-change', (delta, oldDelta, source) => { if (source === 'user') _debouncedToSorani(); });
+
+        /* ═══════════════════════════════════════
+           EXPORT & PRINT LOGIC  (unchanged)
+        ═══════════════════════════════════════ */
+        function getPrintHtml() {
+            const sText = elSorani.value.trim();
+            const lText = elLatin.value.trim();
+            let html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Solin Translation Export</title>
+<style>body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;padding:40px;color:#111;line-height:1.6;}
+.box{border:1px solid #ddd;padding:20px;border-radius:8px;margin-bottom:20px;background:#fafafa;}
+h3{margin-top:0;color:#555;}</style></head><body>
+<h1 style="text-align:center;margin-bottom:40px;">Solin Translation / وەرگێڕانی سۆلین</h1>`;
+            if (sText) html += `<div class="box"><h3 dir="rtl" style="text-align:right">سۆرانی</h3><div dir="rtl" style="text-align:right">${escHtml(sText).replace(/\n/g, '<br>')}</div></div>`;
+            if (lText) html += `<div class="box"><h3>Latin</h3><div dir="ltr">${escHtml(lText).replace(/\n/g, '<br>')}</div></div>`;
+            html += `</body></html>`;
+            return { sText, lText, html };
+        }
+
+        function exportWord() {
+            const { sText, lText, html } = getPrintHtml();
+            if (!sText && !lText) return showToast('هیچ دەقێک نییە - No text to export', 'error');
+            const wordHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>" + html + "</html>";
+            const b = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(b);
+            const a = document.createElement('a'); a.href = url; a.download = 'Solin_Translation.doc';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            showToast('کۆپی کرا بۆ Word', 'success');
+        }
+
+        function printText() {
+            const { sText, lText, html } = getPrintHtml();
+            if (!sText && !lText) return showToast('هیچ دەقێک نییە - No text to print', 'error');
+            const printWin = window.open('', '', 'width=800,height=600');
+            printWin.document.open(); printWin.document.write(html); printWin.document.close();
+            printWin.focus();
+            setTimeout(() => { printWin.print(); printWin.close(); }, 250);
+        }
+
+        function exportPDF() {
+            showToast('تکایە (Save as PDF) هەڵبژێرە لە پەنجەرەی چاپ', 'success');
+            printText();
+        }
+
+        function exportTXT() {
+            const text = elLatin.value.trim() || elSorani.value.trim();
+            if (!text) return showToast('هیچ دەقێک نییە بۆ داگرتن!', 'error');
+            const b = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'Solin_Translation.txt';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            showToast('فایلەکە بە سەرکەوتوویی داگیرا', 'success');
+        }
+
+        /* ═══════════════════════════════════════
+           VIRTUAL KEYBOARD
+═══════════════════════════════════════ */
+        /* ── VK Layouts: physical US QWERTY-style rows ── */
+        const VK_LAYOUTS = {
+            sorani: {
+                label: 'کوردی سۆرانی',
+                rows: [
+                    // Row 0 — number row (Arabic-Indic digits)
+                    {
+                        keys: [
+                            { main: '١', top: '!' }, { main: '٢', top: '@' }, { main: '٣', top: '#' },
+                            { main: '٤', top: '$' }, { main: '٥', top: '%' }, { main: '٦', top: '^' },
+                            { main: '٧', top: '&' }, { main: '٨', top: '*' }, { main: '٩', top: '(' },
+                            { main: '٠', top: ')' }, { main: '-', top: '_' }, { main: '=', top: '+' },
+                            { main: '⌫', cls: 'vk-backspace', label: '⌫' }
+                        ]
+                    },
+                    // Row 1 — Standard QWERTY top row equivalents
+                    {
+                        keys: [
+                            { main: 'ق' }, { main: 'و' }, { main: 'ە' }, { main: 'ر' },
+                            { main: 'ت' }, { main: 'ی' }, { main: 'وو' }, { main: 'ئ' },
+                            { main: 'ۆ' }, { main: 'پ' }, { main: 'چ' }, { main: 'ج' }
+                        ]
+                    },
+                    // Row 2 — Standard QWERTY home row equivalents
+                    {
+                        keys: [
+                            { main: 'ا' }, { main: 'س' }, { main: 'د' }, { main: 'ف' },
+                            { main: 'گ' }, { main: 'ه' }, { main: 'ژ' }, { main: 'ک' },
+                            { main: 'ل' }, { main: 'م' }, { main: 'ش' },
+                            { main: '\n', cls: 'vk-enter', label: '⏎ Enter' }
+                        ]
+                    },
+                    // Row 3 — Standard QWERTY bottom row equivalents
+                    {
+                        keys: [
+                            { main: 'ز' }, { main: 'خ' }, { main: 'ح' }, { main: 'ڤ' },
+                            { main: 'ب' }, { main: 'ن' }, { main: 'ڕ' }, { main: 'ڵ' },
+                            { main: 'غ' }, { main: 'ع' }, { main: 'ھ' }
+                        ]
+                    },
+                    // Row 4 — Extra characters
+                    {
+                        keys: [
+                            { main: 'ط' }, { main: 'ظ' }, { main: 'ص' }, { main: 'ض' },
+                            { main: 'ذ' }, { main: 'ث' }, { main: 'ۈ' }, { main: '؛' }
+                        ]
+                    },
+                    // Row 5 — space row
+                    {
+                        keys: [
+                            { main: '،', cls: 'vk-special-char', label: '،' },
+                            { main: '؟', cls: 'vk-special-char', label: '؟' },
+                            { main: ' ', cls: 'vk-space', label: '⎵  Space' },
+                            { main: '.', cls: 'vk-special-char', label: '.' },
+                            { main: '·', cls: 'vk-special-char', label: '·' }
+                        ]
+                    }
+                ]
+            },
+            latin: {
+                label: 'Kurdî Latînî',
+                rows: [
+                    // Row 0 — number row (Western digits) + Kurdish Latin specials on top
+                    {
+                        keys: [
+                            { main: '1', top: '!' }, { main: '2', top: '@' }, { main: '3', top: '#' },
+                            { main: '4', top: '$' }, { main: '5', top: '%' }, { main: '6', top: '^' },
+                            { main: '7', top: '&' }, { main: '8', top: '*' }, { main: '9', top: '(' },
+                            { main: '0', top: ')' }, { main: '-', top: '_' }, { main: '=', top: '+' },
+                            { main: '⌫', cls: 'vk-backspace', label: '⌫' }
+                        ]
+                    },
+                    // Row 1 — Standard QWERTY top row
+                    {
+                        keys: [
+                            { main: 'q', top: 'Q' }, { main: 'w', top: 'W' }, { main: 'e', top: 'E' },
+                            { main: 'r', top: 'R' }, { main: 't', top: 'T' }, { main: 'y', top: 'Y' },
+                            { main: 'u', top: 'U' }, { main: 'i', top: 'I' }, { main: 'o', top: 'O' },
+                            { main: 'p', top: 'P' }, { main: 'ê', top: 'Ê' }, { main: 'î', top: 'Î' }
+                        ]
+                    },
+                    // Row 2 — Standard QWERTY home row
+                    {
+                        keys: [
+                            { main: 'a', top: 'A' }, { main: 's', top: 'S' }, { main: 'd', top: 'D' },
+                            { main: 'f', top: 'F' }, { main: 'g', top: 'G' }, { main: 'h', top: 'H' },
+                            { main: 'j', top: 'J' }, { main: 'k', top: 'K' }, { main: 'l', top: 'L' },
+                            { main: 'ş', top: 'Ş' }, { main: 'û', top: 'Û' },
+                            { main: '\n', cls: 'vk-enter', label: '⏎ Enter' }
+                        ]
+                    },
+                    // Row 3 — Standard QWERTY bottom row
+                    {
+                        keys: [
+                            { main: 'z', top: 'Z' }, { main: 'x', top: 'X' }, { main: 'c', top: 'C' },
+                            { main: 'v', top: 'V' }, { main: 'b', top: 'B' }, { main: 'n', top: 'N' },
+                            { main: 'm', top: 'M' }, { main: 'ç', top: 'Ç' }, { main: 'ḻ', top: 'Ḻ' },
+                            { main: 'ṟ', top: 'Ṟ' }, { main: '\\', top: '|' }
+                        ]
+                    },
+                    // Row 4 — Punctuation and extra special characters
+                    {
+                        keys: [
+                            { main: 'ʿ' }, { main: 'x̱' }, { main: 'ẖ' },
+                            { main: '[', top: '{' }, { main: ']', top: '}' },
+                            { main: ';', top: ':' }, { main: "'", top: '"' },
+                            { main: ',', top: '<' }, { main: '.', top: '>' }, { main: '/', top: '?' }
+                        ]
+                    },
+                    // Row 5 — space
+                    {
+                        keys: [
+                            { main: ' ', cls: 'vk-space', label: '⎵  Space' }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        let _vkActiveQuill = null;
+        let _vkCurrentSide = null;
+        let _vkLayout = 'sorani';
+        let _vkIsOpen = false;
+
+        function openVk(side) {
+            // Toggle: same-side button click closes the keyboard
+            if (_vkIsOpen && _vkCurrentSide === side) {
+                closeVk();
+                return;
+            }
+            _vkCurrentSide = side;
+            _vkActiveQuill = (side === 'sorani') ? quillSorani : quillLatin;
+            switchVkLayout(side);
+            document.getElementById('vkPanel').classList.add('vk-open');
+            _vkIsOpen = true;
+            document.getElementById('kbBtnSorani').classList.toggle('kb-active', side === 'sorani');
+            document.getElementById('kbBtnLatin').classList.toggle('kb-active', side === 'latin');
+        }
+
+        function closeVk() {
+            document.getElementById('vkPanel').classList.remove('vk-open');
+            document.getElementById('kbBtnSorani').classList.remove('kb-active');
+            document.getElementById('kbBtnLatin').classList.remove('kb-active');
+            _vkIsOpen = false;
+            _vkCurrentSide = null;
+        }
+
+        function switchVkLayout(layout) {
+            _vkLayout = layout;
+            document.getElementById('vkTabSorani').classList.toggle('active', layout === 'sorani');
+            document.getElementById('vkTabLatin').classList.toggle('active', layout === 'latin');
+            renderVkKeys(VK_LAYOUTS[layout]);
+        }
+
+        function renderVkKeys(layoutDef) {
+            const container = document.getElementById('vkKeys');
+            container.innerHTML = '';
+            container.className = 'vk-keyboard';
+
+            layoutDef.rows.forEach(rowDef => {
+                const rowEl = document.createElement('div');
+                rowEl.className = 'vk-row';
+
+                rowDef.keys.forEach(keyDef => {
+                    const btn = document.createElement('button');
+                    btn.className = 'vk-key' + (keyDef.cls ? ' ' + keyDef.cls : '');
+
+                    if (keyDef.label !== undefined) {
+                        // Function key with explicit label
+                        btn.textContent = keyDef.label;
+                    } else if (keyDef.top) {
+                        // Key with shift/alt variant shown on top-left
+                        const topSpan = document.createElement('span');
+                        topSpan.className = 'vk-key-top';
+                        topSpan.textContent = keyDef.top;
+                        const mainSpan = document.createElement('span');
+                        mainSpan.className = 'vk-key-main';
+                        mainSpan.textContent = keyDef.main;
+                        btn.appendChild(topSpan);
+                        btn.appendChild(mainSpan);
+                    } else {
+                        btn.textContent = keyDef.main;
+                    }
+
+                    btn.addEventListener('mousedown', e => {
+                        e.preventDefault();
+                        vkType(keyDef.action !== undefined ? keyDef.action : keyDef.main);
+                    });
+                    rowEl.appendChild(btn);
+                });
+                container.appendChild(rowEl);
+            });
+        }
+
+        function vkType(key) {
+            if (!_vkActiveQuill) return;
+            if (key === '⌫') {
+                const range = _vkActiveQuill.getSelection(true);
+                if (range && range.index > 0) _vkActiveQuill.deleteText(range.index - 1, 1);
+            } else {
+                const range = _vkActiveQuill.getSelection(true);
+                const idx = range ? range.index : _vkActiveQuill.getLength() - 1;
+                _vkActiveQuill.insertText(idx, key);
+                _vkActiveQuill.setSelection(idx + key.length);
+            }
+            _vkActiveQuill.focus();
+        }
+
+        // Close VK when clicking outside (but NOT when clicking keyboard toggle buttons)
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('vkPanel');
+            const btnS = document.getElementById('kbBtnSorani');
+            const btnL = document.getElementById('kbBtnLatin');
+            const clickedToggle = btnS.contains(e.target) || btnL.contains(e.target)
+                || e.target === btnS || e.target === btnL;
+            if (!panel.contains(e.target) && !clickedToggle) {
+                if (_vkIsOpen) closeVk();
+            }
+        });
+
+        document.getElementById('vkCloseBtn').addEventListener('click', closeVk);
+
+        // Initial render
+        renderVkKeys(VK_LAYOUTS.sorani);
+
+        /* ═══════════════════════════════════════
+           CURSOR TRAIL (KURDISTAN FLAG THEME)
+        ═══════════════════════════════════════ */
+        const ctx = document.getElementById('cursorCanvas').getContext('2d');
+        let cWidth, cHeight, particles = [];
+
+        function resizeCanvas() {
+            cWidth = ctx.canvas.width = window.innerWidth;
+            cHeight = ctx.canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+        window.addEventListener('mousemove', e => {
+            const colors = ['#eb2323', '#ffffff', '#278e43', '#fdb913'];
+            particles.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, size: Math.random() * 4 + 2, color: colors[Math.floor(Math.random() * colors.length)], life: 1 });
+        });
+
+        (function animateTrail() {
+            ctx.clearRect(0, 0, cWidth, cHeight);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy; p.life -= 0.022;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.save(); ctx.globalAlpha = p.life;
+                if (p.color === '#fdb913') { ctx.shadowBlur = 12; ctx.shadowColor = 'rgba(253,185,19,0.8)'; }
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                ctx.fillStyle = p.color; ctx.fill(); ctx.restore();
+            }
+            requestAnimationFrame(animateTrail);
+        })();
+
+    </script>
+</body>
+
+</html>
